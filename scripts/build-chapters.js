@@ -1,8 +1,10 @@
 // Generates static chapter pages from the reviewed source data in content/.
 const fs = require("fs");
 const path = require("path");
-const root = __dirname;
+const root = path.resolve(__dirname, "..");
 const content = path.join(root, "content");
+const chapterDir = path.join(root, "chapters");
+fs.mkdirSync(chapterDir, { recursive: true });
 const escape = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const paragraph = s => "<p>" + escape(s).replace(/\[(\d+)\]/g, '<a href="#ref-$1">[$1]</a>') + "</p>";
 const slug = n => String(n).padStart(2,"0");
@@ -31,23 +33,29 @@ for (const c of data) {
   const rendered = html.replaceAll("AI READY / FOUNDATION", escape(level.toUpperCase()) + " / " + group)
     .replaceAll(">AI READY</a>", ">" + escape(level.toUpperCase()) + "</a>")
     .replaceAll("<span>FOUNDATION</span>", "<span>" + group + "</span>")
-    .replaceAll("FOUNDATION / DRAFT EDITION", group + " / DRAFT EDITION");
-  fs.writeFileSync(path.join(root,"chapter-"+slug(c.number)+".html"), rendered);
+    .replaceAll("FOUNDATION / DRAFT EDITION", group + " / DRAFT EDITION")
+    .replaceAll('src="theme.js"', 'src="../assets/theme.js"')
+    .replaceAll('src="site.js"', 'src="../assets/site.js"')
+    .replaceAll('href="site.css"', 'href="../assets/site.css"')
+    .replaceAll('href="index.html"', 'href="../index.html"')
+    .replaceAll('href="learn.html"', 'href="../pages/learn.html"')
+    .replaceAll('href="examples/', 'href="../examples/');
+  fs.writeFileSync(path.join(chapterDir,"chapter-"+slug(c.number)+".html"), rendered);
 }
-const manifestPath = path.join(root,"chapters.json");
+const manifestPath = path.join(root,"data","chapters.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath,"utf8"));
-manifest.chapters = manifest.chapters.filter(c => c.id === "ch-02").concat(data.map(c => ({
+manifest.chapters = manifest.chapters.filter(c => c.id === "ch-02").map(c => ({...c, path:"chapters/chapter-02.html"})).concat(data.map(c => ({
   id:"ch-"+slug(c.number), slug:"chapter-"+slug(c.number), title:c.title, level:c.level || "AI Ready",
-  status:"draft", order:c.number, path:"chapter-"+slug(c.number)+".html",
+  status:"draft", order:c.number, path:"chapters/chapter-"+slug(c.number)+".html",
   sourceOutline: c.sourceOutline || (c.number === 1 ? "Learning pathway" : c.number <= 5 ? "Statistical Thinking and Applications Fundamentals" : c.number <= 8 ? "Deep Learning Fundamentals" : "Beyond LLMs: Prompts, Agents, and RAG"),
   prerequisites:[], prerequisitesText:c.prerequisitesText, readingMinutes:c.readingMinutes
 }))).sort((a,b)=>chapterOrder(a.order,b.order));
 fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
 const interviewItems = data.flatMap(c => c.interviews.concat(c.extraInterviews || []).map((item,i) => ({
   chapter:c.number, title:c.title, level:c.level || "AI Ready",
-  band:item.band, question:item.question, href:"chapter-"+slug(c.number)+".html#interview-"+(i+1)
+  band:item.band, question:item.question, href:"../chapters/chapter-"+slug(c.number)+".html#interview-"+(i+1)
 })));
-const pilot = fs.readFileSync(path.join(root,"chapter-02.html"),"utf8");
+const pilot = fs.readFileSync(path.join(chapterDir,"chapter-02.html"),"utf8");
 const pilotQuestions = [
   ["0–2 YEARS","interview-early"], ["3–5 YEARS","interview-mid"],
   ["6–8 YEARS","interview-senior"], ["9–12 YEARS","interview-lead"],
@@ -58,8 +66,8 @@ for (const [band, id] of pilotQuestions) {
   const match = pilot.match(new RegExp('<details id="'+id+'"><summary>([\\s\\S]*?)</summary>'));
   if (!match) throw Error("Missing pilot interview question: " + id);
   const question = match[1].replace(/<span>[\s\S]*?<\/span>/,"").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").trim();
-  interviewItems.push({chapter:2,title:"Probability and Uncertainty",level:"AI Ready",band,question,href:"chapter-02.html#"+id});
+  interviewItems.push({chapter:2,title:"Probability and Uncertainty",level:"AI Ready",band,question,href:"../chapters/chapter-02.html#"+id});
 }
 interviewItems.sort((a,b)=>chapterOrder(a.chapter,b.chapter));
-fs.writeFileSync(path.join(root,"interview-data.js"),"window.INTERVIEW_DATA = "+JSON.stringify(interviewItems,null,2)+";\n");
+fs.writeFileSync(path.join(root,"assets","interview-data.js"),"window.INTERVIEW_DATA = "+JSON.stringify(interviewItems,null,2)+";\n");
 console.log("Built " + data.length + " chapter pages.");
