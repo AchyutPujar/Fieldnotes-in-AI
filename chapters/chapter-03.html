@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Understand probability mass, density and five foundational distributions, then select and check models for real AI problems.">
+    <title>Probability Distributions — Fieldnotes in AI</title>
+    <script src="../assets/theme.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+</head>
+
+<body><a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark"
+                    aria-hidden="true">✳</span><span>Fieldnotes <em>in</em> AI<small>THE AI TEXTBOOK
+                        PROJECT</small></span></a>
+            <nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../pages/learn.html">Learning
+                    path</a><a aria-current="page" href="chapter-03.html">Chapter 03 ↗</a></nav>
+        </div>
+    </header>
+    <main id="main" class="reader-layout wrap">
+        <aside class="reader-sidebar">
+            <p class="eyebrow">YOUR LOCATION</p><a class="back-link" href="../pages/learn.html">← &nbsp; AI READY /
+                FOUNDATION</a>
+            <p class="sidebar-title">In this chapter</p>
+            <nav aria-label="Chapter contents"><a href="#overview">Overview</a><a href="#concept-1">01 &nbsp; Discrete
+                    and continuous random variables</a><a href="#concept-2">02 &nbsp; Bernoulli, binomial and Poisson:
+                    an overview</a><a href="#concept-3">03 &nbsp; Uniform and normal models: an overview</a><a
+                    href="#concept-4">04 &nbsp; Expectation, variance and standard deviation</a><a href="#concept-5">05
+                    &nbsp; Bernoulli and binomial distributions in detail</a><a href="#concept-6">06 &nbsp; Poisson
+                    counts and exposure</a><a href="#concept-7">07 &nbsp; Continuous uniform distributions in
+                    detail</a><a href="#concept-8">08 &nbsp; Normal distributions and standardization</a><a
+                    href="#concept-9">09 &nbsp; Choosing and checking a distribution</a><a href="#case-study">Case
+                    study</a><a href="#code-example">Python example</a><a href="#practice">Practice &amp;
+                    takeaways</a><a href="#interviews">Interview preparation</a><a href="#references">References</a>
+            </nav>
+        </aside>
+        <article class="chapter">
+            <header class="chapter-header" id="overview">
+                <p class="eyebrow"><a href="../pages/learn.html">AI READY</a> &nbsp; / &nbsp; CHAPTER 03</p>
+                <h1>Probability Distributions</h1>
+                <p class="chapter-lede">Understand probability mass, density and five foundational distributions, then
+                    select and check models for real AI problems.</p>
+                <div class="chapter-meta"><span>FOUNDATION</span><span>~65 MIN READ</span><span>DRAFT CHAPTER</span>
+                </div>
+            </header>
+            <div class="chapter-intro">
+                <p class="eyebrow">BEFORE YOU BEGIN</p>
+                <div>
+                    <h2>What you will learn</h2>
+                    <p>Distinguish discrete and continuous random variables; interpret PMFs, PDFs and CDFs; calculate
+                        expectation and variance; apply Bernoulli, binomial, Poisson, uniform and normal models; and
+                        assess modeling assumptions.</p>
+                    <p><strong>Prerequisites:</strong> Chapter 2: events, probability, conditional probability and
+                        independence. Basic algebra and summation notation are helpful; integrals are explained
+                        intuitively.</p>
+                </div>
+            </div>
+            <section class="concept" id="concept-1">
+                <p class="section-kicker">01 / CONCEPT</p>
+                <h2>Discrete and continuous random variables</h2>
+                <h3>Technical explanation</h3>
+                <p>A random variable X assigns a real number to each outcome of a random experiment. A discrete variable
+                    can be described by a probability mass function p(x) = P(X = x), whose nonnegative values sum to
+                    one. A continuous variable with probability density f has P(a ≤ X ≤ b) equal to the integral of f
+                    from a to b; f(x) is a density, not P(X = x) <a href="#ref-1">[1]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A distribution describes how possible values share probability. For a count, probability can sit
+                        on individual values such as zero or one. For a continuous measurement, probability is
+                        represented by area over a range. An exact measurement is not the same thing as a range, even if
+                        the measured value is rounded on a display.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>For discrete X, the PMF assigns a probability to each possible value. For a continuous X with a PDF,
+                    the density is nonnegative and the total area under it is one. The probability of any single exact
+                    value is zero, although an interval containing it can have positive probability. This is a property
+                    of the model, not a statement that a particular observed value is impossible. Some distributions
+                    combine discrete mass and a continuous component; the discrete/continuous distinction is not
+                    exhaustive.</p>
+                <h4>Cumulative distribution functions</h4>
+                <p>For any real x, the cumulative distribution function (CDF) is F(x) = P(X ≤ x). A CDF is
+                    nondecreasing, ranges from zero to one, and applies to discrete, continuous and mixed distributions.
+                    For a continuous random variable, P(a &lt; X ≤ b) = F(b) − F(a); endpoints have zero probability.
+                    For a discrete random variable, endpoint inclusion matters: P(a ≤ X ≤ b) = F(b) − P(X &lt; a). A
+                    discrete CDF jumps at values carrying mass.</p>
+                <h4>Density height and units</h4>
+                <p>A density can exceed 1: if X is uniform on [0, 0.5], f(x) = 2 within the interval, but the area is 2
+                    × 0.5 = 1. A density has units inverse to those of X, whereas probability is unitless. Converting a
+                    duration from seconds to milliseconds changes the numerical density but not the probability of a
+                    corresponding interval.</p>
+                <h4>Recorded data and measurement</h4>
+                <p>A sensor may record a duration rounded to the nearest second even when the underlying quantity is
+                    modeled as continuous. An observation recorded as 5 seconds can then represent a range of underlying
+                    values, depending on the rounding rule. Treating rounded observations as exact continuous points can
+                    conceal how measurement was performed.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>Let X be uniform on [0, 10] minutes. Its density is 1/10 = 0.1 per minute inside the interval.
+                        P(2 ≤ X ≤ 5) is the area (5 − 2) × 0.1 = 0.3. P(X = 5) is zero under the continuous model, even
+                        though the density at 5 is 0.1 per minute.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-2">
+                <p class="section-kicker">02 / CONCEPT</p>
+                <h2>Bernoulli, binomial and Poisson: an overview</h2>
+                <h3>Technical explanation</h3>
+                <p>A Bernoulli variable represents one binary outcome with success probability p. A binomial variable
+                    counts successes in n independent Bernoulli trials with common p. A Poisson variable has count
+                    probabilities P(X = k) = e^(−λ) λ^k/k! for nonnegative integer k and parameter λ ≥ 0 <a
+                        href="#ref-1">[1]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Bernoulli answers a one-trial yes/no question. Binomial counts successes in a fixed number of
+                        comparable independent trials. Poisson is a model for a count in a specified interval or
+                        exposure. The word success means the outcome being counted, not necessarily a desirable event.
+                    </p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>These distributions may look similar because all can describe counts, but their assumptions and
+                    supports differ. A binomial count cannot exceed n; a Poisson count is not bounded by a fixed n. A
+                    Poisson distribution can arise from a homogeneous Poisson process with independent increments and a
+                    constant rate, but observing count data alone does not establish that process. Fixed-size sampling
+                    without replacement is generally not independent and may call for a hypergeometric model instead.
+                </p>
+                <h4>One binary event versus many</h4>
+                <p>The probability of success p must refer to the defined trial and population. A Bernoulli model
+                    specifies one binary outcome; a binomial model additionally requires a fixed trial count and
+                    independent trials with the same success probability. If p differs by trial, a standard binomial
+                    model is not exact; if outcomes are correlated, neither is the independent-trial calculation.</p>
+                <h4>Counts require an exposure</h4>
+                <p>For Poisson models, λ is the expected count in the chosen interval, not a rate without a unit. If a
+                    constant average rate is r events per hour and the interval is t hours, λ = r × t for that interval.
+                    Comparing raw counts from different exposure lengths without accounting for exposure can mislead.
+                </p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A single alert either is or is not correct: one Bernoulli trial. Among four independent alerts
+                        with the same probability of correctness, the number correct is binomial. The number of service
+                        failures in a fixed hour might be modeled as Poisson only after examining whether the process
+                        assumptions are plausible.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-3">
+                <p class="section-kicker">03 / CONCEPT</p>
+                <h2>Uniform and normal models: an overview</h2>
+                <h3>Technical explanation</h3>
+                <p>A continuous uniform distribution on [a, b] with a &lt; b has constant density 1/(b − a) within the
+                    interval. A normal distribution N(μ, σ²) has mean μ and variance σ², where σ &gt; 0, and
+                    standardization Z = (X − μ)/σ gives a standard normal variable when X is normally distributed <a
+                        href="#ref-1">[1]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A continuous uniform model places equal probability on equal-length intervals within its range. A
+                        normal model has a symmetric bell-shaped density centered at its mean. Neither is a default
+                        truth about every real measurement.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Uniform describes a bounded range; normal has support across all real values and therefore assigns
+                    some probability to negative values even when μ is positive. A normal model can be a useful
+                    approximation in a suitable range but is questionable for strongly skewed, bounded or multimodal
+                    data. Standardizing any observation produces a numerical z-score, but the result follows a standard
+                    normal distribution only if the original model is normal.</p>
+                <h4>Parameter notation</h4>
+                <p>In N(μ, σ²), the second parameter is the variance, not the standard deviation. For example, N(100,
+                    100) has standard deviation 10. Software libraries may request a standard deviation rather than
+                    variance, so read the specific API documentation.</p>
+                <h4>Population versus model</h4>
+                <p>A fitted mean and standard deviation summarize a sample or estimated model. They do not establish
+                    that the underlying population is normal. Examine data collection, histograms or quantile plots,
+                    tail behavior, time trends and representative held-out performance before using a model for
+                    decisions.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>If X is modeled as N(100, 10²), an observation x = 120 has z = (120 − 100)/10 = 2. This gives its
+                        position in standard-deviation units; a CDF or normal table is still needed to calculate a tail
+                        probability.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-4">
+                <p class="section-kicker">04 / CONCEPT</p>
+                <h2>Expectation, variance and standard deviation</h2>
+                <h3>Technical explanation</h3>
+                <p>When the relevant expectation exists, the mean is E[X] = Σx x p(x) for a discrete variable or ∫x f(x)
+                    dx for a continuous variable. Variance is Var(X) = E[(X − E[X])²], and standard deviation is the
+                    nonnegative square root of variance <a href="#ref-2">[2]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>The mean is the distribution&#39;s long-run average under suitable repeated sampling, not
+                        necessarily a value that will occur. Variance measures squared spread around the mean; standard
+                        deviation expresses spread in the original units.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Expectation is a probability-weighted average, not a promise about the next result. Variance weights
+                    squared deviations, so its units are squared. The identity Var(X) = E[X²] − (E[X])² is useful when
+                    both moments exist. Expectation is linear even without independence: E[X + Y] = E[X] + E[Y].
+                    Variances add for independent variables with finite variances; in general, Var(X + Y) = Var(X) +
+                    Var(Y) + 2Cov(X,Y).</p>
+                <h4>Deriving Bernoulli moments</h4>
+                <p>For X taking 1 with probability p and 0 with probability 1 − p, E[X] = 1·p + 0·(1 − p) = p. Since X²
+                    = X for values 0 and 1, E[X²] = p, so Var(X) = p − p² = p(1 − p). For n independent identically
+                    distributed Bernoulli trials, a binomial count is their sum and has mean np and variance np(1 − p).
+                </p>
+                <h4>Why mean alone is insufficient</h4>
+                <p>A pair of systems can have the same average demand but different variances and tail probabilities.
+                    Capacity planning must consider more than the mean, especially if extreme demand has a high cost. A
+                    large empirical sample can still miss rare events or reflect a different population.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>Let P(X = 0) = 0.5 and P(X = 2) = 0.5. E[X] = 0·0.5 + 2·0.5 = 1, even though X is never 1. E[X²]
+                        = 0²·0.5 + 2²·0.5 = 2, so Var(X) = 2 − 1² = 1 and the standard deviation is 1.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-5">
+                <p class="section-kicker">05 / CONCEPT</p>
+                <h2>Bernoulli and binomial distributions in detail</h2>
+                <h3>Technical explanation</h3>
+                <p>For X ~ Binomial(n, p), P(X = k) = C(n,k)p^k(1 − p)^(n − k) for k = 0, …, n, with n a nonnegative
+                    integer and 0 ≤ p ≤ 1. Here C(n,k) = n!/[k!(n − k)!] counts the placements of k successes among n
+                    trials <a href="#ref-3">[3]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A particular sequence has a probability determined by its successes and failures. To find the
+                        probability of exactly k successes, count all possible arrangements of those successes and add
+                        their probabilities.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>The model requires a fixed number of binary trials, constant success probability and independence.
+                    The term p^k(1 − p)^(n − k) is the probability of a particular arrangement; multiplying by C(n,k)
+                    counts equally likely arrangements under the assumptions. P(at least one success) = 1 − (1 − p)^n.
+                    When trial probabilities differ, the binomial formula is not exact even if trials are independent.
+                </p>
+                <h4>Step-by-step derivation</h4>
+                <p>With four independent trials and p = 0.2, one specified arrangement of two successes and two failures
+                    has probability 0.2² × 0.8² = 0.0256. There are C(4,2) = 6 arrangements, so P(X = 2) = 6 × 0.0256 =
+                    0.1536. Mean = 4 × 0.2 = 0.8; variance = 4 × 0.2 × 0.8 = 0.64.</p>
+                <h4>Failure modes in AI applications</h4>
+                <p>Repeated alerts from the same user, document or incident can be correlated. A single overall success
+                    rate may also hide different probabilities across languages, devices or time. The binomial formula
+                    can understate or overstate variability when its assumptions fail; examine the process before
+                    applying it.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>An evaluation has four independent items, each with a 20% error probability under a hypothetical
+                        model. The chance of exactly two errors is 15.36%. The chance of at least one error is 1 − 0.8⁴
+                        = 0.5904, or 59.04%. These statements depend on independence and a common error probability.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-6">
+                <p class="section-kicker">06 / CONCEPT</p>
+                <h2>Poisson counts and exposure</h2>
+                <h3>Technical explanation</h3>
+                <p>For X ~ Poisson(λ), with λ ≥ 0 and nonnegative integer k, P(X = k) = e^(−λ)λ^k/k!. The distribution
+                    has E[X] = Var(X) = λ; when λ = 0, X is zero with probability one <a href="#ref-4">[4]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A Poisson model describes how many events occur in a specified amount of time or other exposure.
+                        Its single parameter is the model&#39;s average count for that exposure.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>A homogeneous Poisson process assumes a constant event rate and independent increments; counts in a
+                    fixed interval then have a Poisson distribution. A Poisson-distributed count at one interval alone
+                    does not establish the entire process. In practice, alert bursts, time-varying traffic or shared
+                    incidents can break these assumptions. Compare observed counts over comparable exposure and examine
+                    variability and clustering; mean–variance equality alone does not prove a Poisson model.</p>
+                <h4>Changing the interval</h4>
+                <p>If a homogeneous process has a rate of 1.5 events per hour, a two-hour interval has λ = 3. The
+                    expected count is 3, not 1.5. Changing exposure changes λ; changing only the label on a chart does
+                    not make different observation windows comparable.</p>
+                <h4>Poisson approximation to binomial</h4>
+                <p>For large n and small p, with λ = np, a binomial distribution can sometimes be approximated by
+                    Poisson(λ). The quality of the approximation depends on the setting and accuracy required; it is not
+                    an identity. Check the approximation against an exact calculation when feasible.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>If the count in an hour follows Poisson(2), P(X = 0) = e^(−2) ≈ 0.1353, and P(X ≥ 1) = 1 − e^(−2)
+                        ≈ 0.8647. P(X = 2) = e^(−2)·2²/2! ≈ 0.2707. These values are model predictions, not evidence
+                        that production alerts follow the model.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-7">
+                <p class="section-kicker">07 / CONCEPT</p>
+                <h2>Continuous uniform distributions in detail</h2>
+                <h3>Technical explanation</h3>
+                <p>For X ~ Uniform(a,b), where a &lt; b, f(x) = 1/(b − a) for a ≤ x ≤ b and 0 outside. Its mean is
+                    (a+b)/2 and variance is (b−a)²/12 <a href="#ref-1">[1]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Within the chosen interval, equal-width segments are equally likely. Values outside the interval
+                        have no probability under the model.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>For an interval fully inside [a,b], its probability equals its length divided by b−a. If a requested
+                    interval extends beyond the support, use only the overlap. The CDF is 0 below a, (x−a)/(b−a) for a ≤
+                    x ≤ b, and 1 above b. A continuous uniform model is different from a discrete uniform model over a
+                    finite set of integers.</p>
+                <h4>Bounds are assumptions</h4>
+                <p>Choosing bounds from limited historical observations can omit plausible future values. A constant
+                    density also implies no part of the range is more likely than another; real wait times often have
+                    patterns or peaks. Validate the support and shape against the data-generating mechanism.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>For X ~ Uniform(2,6), f(x) = 1/4 inside the interval, E[X] = 4 and Var(X) = 16/12 = 4/3. P(3 ≤ X
+                        ≤ 5) = (5−3)/(6−2) = 0.5. A bound such as X ≤ 1 has probability zero under this particular
+                        model.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-8">
+                <p class="section-kicker">08 / CONCEPT</p>
+                <h2>Normal distributions and standardization</h2>
+                <h3>Technical explanation</h3>
+                <p>The normal density is f(x) = [1/(σ√(2π))] exp(−(x−μ)²/(2σ²)), where μ is the mean and σ &gt; 0 is the
+                    standard deviation. For normal X, Z = (X−μ)/σ follows N(0,1), allowing probabilities to be found
+                    using the standard normal CDF Φ <a href="#ref-5">[5]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A normal curve is symmetric around its center. A z-score tells how far an observation is from
+                        that center in standard-deviation units; the area under the curve gives the probability for a
+                        range.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>If X ~ N(μ,σ²), then P(X ≤ x) = Φ((x−μ)/σ), and P(a ≤ X ≤ b) = Φ((b−μ)/σ) − Φ((a−μ)/σ). Approximately
+                    68.27% of a normal distribution lies within one standard deviation of its mean, 95.45% within two
+                    and 99.73% within three. These are distribution probabilities under the model, not confidence
+                    intervals for an estimated mean.</p>
+                <h4>A worked tail calculation</h4>
+                <p>For X ~ N(100,10²), P(X &gt; 120) = P(Z &gt; 2) = 1 − Φ(2) ≈ 0.0228. The area between 90 and 110 is
+                    Φ(1) − Φ(−1) ≈ 0.6827. The exact value x = 120 has probability zero under the continuous model;
+                    0.0228 refers to a tail interval.</p>
+                <h4>Do not misuse the central limit theorem</h4>
+                <p>The central limit theorem concerns the distribution of an appropriately standardized sample mean or
+                    sum under stated conditions as sample size grows. It does not say that every raw dataset is normal
+                    or that any sample size is automatically sufficient. Chapter 4 develops sampling distributions and
+                    their assumptions.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A normally modeled measurement has μ = 100 and σ = 10. A value of 90 has z = −1, and 110 has z =
+                        +1. About 68.27% of model outcomes fall between these values; the actual fraction in a dataset
+                        can differ because the model or its parameters may be imperfect.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-9">
+                <p class="section-kicker">09 / CONCEPT</p>
+                <h2>Choosing and checking a distribution</h2>
+                <h3>Technical explanation</h3>
+                <p>Distribution selection requires a defined random variable, support, parameters, data-generating
+                    assumptions and validation strategy; an appropriate model should be evaluated against observations
+                    and the intended decision <a href="#ref-1">[1]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Before choosing a curve or formula, ask what you are measuring, how the values are produced and
+                        what mistakes the model might make. A convenient model is useful only when its limits are
+                        understood.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Start with a question and units: a fixed number of binary trials suggests considering binomial; a
+                    count per fixed exposure may suggest Poisson; a bounded continuous quantity may motivate uniform; an
+                    approximately symmetric continuous quantity may motivate normal. These are candidates, not automatic
+                    rules. Inspect missing data, outliers, dependence, drift, sample size and differences between
+                    training and deployment. Compare predictive performance and tail behavior on held-out data when
+                    feasible.</p>
+                <h4>Model diagnostics and uncertainty</h4>
+                <p>A fitted Poisson count model implies equal mean and variance in its ideal distribution. A large
+                    discrepancy in observed comparable windows can signal a poor fit, changing rates, dependence or
+                    sampling noise. A histogram or goodness-of-fit test alone cannot prove a model is correct. Compare
+                    alternative models and report parameter uncertainty and practical consequences.</p>
+                <h4>Decision thresholds and rare events</h4>
+                <p>A model that matches the average but understates rare peaks can lead to insufficient capacity.
+                    Evaluate the events that matter to the decision, such as a daily alert count above a staffing
+                    threshold. Revisit the model as the process or exposure changes; do not confuse a model&#39;s
+                    probability with certainty about one future interval.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A team compares observed hourly alerts against Poisson predictions. It first separates high- and
+                        low-traffic periods, checks the rate per exposure, and evaluates how often busy hours exceed a
+                        staffing threshold. If alerts arrive in incident-driven clusters, it investigates alternatives
+                        instead of forcing a single constant-rate model.</p>
+                </div>
+            </section>
+            <section class="concept" id="case-study">
+                <p class="section-kicker">CONNECT THE IDEAS</p>
+                <h2>Case study: planning an alert-review queue</h2>
+                <p>Question: A team plans for 20 independently evaluated transactions in a short interval. In a
+                    hypothetical baseline, each has an alert probability of 0.1. Let X be the number of alerts. The
+                    fixed trial count, independence and common probability are assumptions to validate, not established
+                    production facts.</p>
+                <p>Exact model: X ~ Binomial(20, 0.1). The expected number of alerts is np = 2 and variance is np(1−p) =
+                    1.8. P(no alerts) = 0.9²⁰ ≈ 0.1216, so P(at least one alert) ≈ 0.8784. An average of two does not
+                    mean exactly two alerts will occur in every interval.</p>
+                <p>Approximation: A Poisson model with λ = np = 2 gives P(at least one) = 1 − e^(−2) ≈ 0.8647. The
+                    difference from the exact binomial result is about 0.0138, or 1.38 percentage points. Whether this
+                    approximation is adequate depends on the operational decision; the binomial calculation is available
+                    here and is preferable when its assumptions hold.</p>
+                <p>Validation: Check whether transactions are correlated, whether alert probabilities differ across
+                    traffic segments and whether 20 trials is typical. Evaluate the predicted distribution against
+                    future comparable intervals and measure exceedance of staffing capacity. If an incident creates many
+                    related alerts, the independence assumption may fail and the queue may be more bursty than
+                    predicted.</p>
+                <p>Decision: Combine predicted volumes with review times, available staff, error costs and uncertainty.
+                    A probability distribution does not by itself choose a staffing policy. Document the model and
+                    revisit it after changes in traffic or the alerting system.</p>
+            </section>
+            <section class="concept" id="code-example">
+                <p class="section-kicker">HANDS-ON</p>
+                <h2>Calculate probabilities with Python</h2>
+                <p>This small example uses only Python&#39;s standard library. It was checked with Python 3.13.5. It
+                    computes model probabilities for the illustrative parameters in this chapter; it does not fit a
+                    distribution to data. The direct formulas are intended for these small examples, not extreme
+                    parameter values.</p>
+                <p><strong>Run:</strong> <code>python examples/chapter-03-distributions.py</code></p>
+                <pre class="code-example"><code>from math import comb, exp, erf, sqrt
+
+binomial_p2 = comb(4, 2) * 0.2**2 * 0.8**2
+poisson_p0 = exp(-2)
+normal_cdf = lambda z: 0.5 * (1 + erf(z / sqrt(2)))
+normal_between = normal_cdf(1) - normal_cdf(-1)
+print(f&quot;{binomial_p2:.4f}, {poisson_p0:.4f}, {normal_between:.4f}&quot;)</code></pre>
+                <p>Expected values: binomial P(X=2) = 0.1536; Poisson P(X=0) = 0.1353; and normal P(90 ≤ X ≤ 110), with
+                    mean 100 and standard deviation 10, = 0.6827. The downloadable script prints descriptive labels on
+                    separate lines.</p>
+                <p><a href="../examples/chapter-03-distributions.py">Open the complete Python example</a></p>
+            </section>
+            <section class="concept" id="practice">
+                <p class="section-kicker">PUT IT TO WORK</p>
+                <h2>Practice &amp; takeaways</h2>
+                <p>Four independent trials each have a 20% chance of success. Find the probability of exactly two
+                    successes and the expected number of successes.</p>
+                <details>
+                    <summary>Reveal answer and reasoning</summary>
+                    <p>Using the binomial formula, P(X=2) = C(4,2)(0.2)²(0.8)² = 0.1536. The mean is np = 4 × 0.2 = 0.8.
+                        These results require the stated fixed count, independence and common success probability.</p>
+                </details>
+                <h3>Review exercises</h3>
+                <details>
+                    <summary>Exercise 1: A density is 2 on [0,0.5] and zero elsewhere. Is it a valid density? What is
+                        P(0.1 ≤ X ≤ 0.3)?</summary>
+                    <p>Yes: it is nonnegative and has total area 2 × 0.5 = 1. The requested probability is 2 × (0.3−0.1)
+                        = 0.4. A density can be greater than one.</p>
+                </details>
+                <details>
+                    <summary>Exercise 2: For X uniform on [2,6], compute P(3 ≤ X ≤ 5) and E[X].</summary>
+                    <p>P = (5−3)/(6−2) = 0.5; E[X] = (2+6)/2 = 4.</p>
+                </details>
+                <details>
+                    <summary>Exercise 3: A Bernoulli event has p = 0.3. Find its mean and variance.</summary>
+                    <p>E[X] = p = 0.3 and Var(X) = p(1−p) = 0.3 × 0.7 = 0.21.</p>
+                </details>
+                <details>
+                    <summary>Exercise 4: A fair coin is tossed four independent times. Find the chance of exactly one
+                        head.</summary>
+                    <p>C(4,1)(0.5)^1(0.5)^3 = 4/16 = 0.25.</p>
+                </details>
+                <details>
+                    <summary>Exercise 5: A Poisson count has λ = 2 per hour. What is P(no events in one hour)?</summary>
+                    <p>P(X=0) = e^(−2) ≈ 0.1353. The chosen interval is one hour; changing the interval changes λ under
+                        a constant-rate process.</p>
+                </details>
+                <details>
+                    <summary>Exercise 6: A homogeneous Poisson process has rate 1.5 events per hour. What is the
+                        expected count in two hours?</summary>
+                    <p>λ = 1.5 × 2 = 3 events for the two-hour interval.</p>
+                </details>
+                <details>
+                    <summary>Exercise 7: If X ~ N(100,10²), calculate the z-score of 120 and approximate P(X &gt; 120).
+                    </summary>
+                    <p>z = (120−100)/10 = 2. The standard normal upper-tail probability is approximately 0.0228. The
+                        calculation assumes the stated normal model and known parameters.</p>
+                </details>
+                <details>
+                    <summary>Exercise 8: A dataset has a mean of two alerts per hour but frequent clusters. Is a single
+                        Poisson(2) model guaranteed to fit?</summary>
+                    <p>No. The mean alone is insufficient. Investigate changing exposure, temporal patterns, dependence,
+                        variance and tail behavior, then evaluate candidate models on representative data.</p>
+                </details>
+                <details>
+                    <summary>Exercise 9: Why can a high density at x not be interpreted as P(X = x)?</summary>
+                    <p>For a continuous variable with a PDF, P(X=x)=0; probability is an integral over an interval.
+                        Density is measured per unit of x and can exceed one.</p>
+                </details>
+                <details>
+                    <summary>Exercise 10: A normal model assigns negative probability density to negative values. Is
+                        that true?</summary>
+                    <p>No. A normal density is nonnegative everywhere, including at negative x. It assigns positive
+                        probability to some negative values; whether this is plausible for the modeled quantity is a
+                        separate question.</p>
+                </details>
+                <h3>Common mistakes</h3>
+                <ul>
+                    <li>Reading a PDF height as a probability at a point or assuming densities cannot exceed one.</li>
+                    <li>Treating a binomial model as exact when trials are dependent or have different probabilities.
+                    </li>
+                    <li>Using a Poisson rate without specifying the time interval or exposure.</li>
+                    <li>Confusing normal variance with standard deviation, or a z-score with a tail probability.</li>
+                    <li>Assuming the central limit theorem makes raw observations normal.</li>
+                    <li>Treating a fitted model or expected value as a guarantee about future outcomes.</li>
+                </ul>
+                <h3>Remember</h3>
+                <p>A probability distribution is a model of possible values. Define the random variable and units, state
+                    the assumptions, calculate the relevant probabilities, and check the model against the intended
+                    setting.</p>
+            </section>
+            <section class="concept" id="interviews">
+                <p class="section-kicker">PREPARE TO EXPLAIN</p>
+                <h2>Interview practice</h2>
+                <p>Experience bands suggest discussion depth; everyone can try every question.</p>
+                <details id="interview-1">
+                    <summary><span>0–2 YEARS</span> &nbsp; What is the difference between a PMF and a PDF?</summary>
+                    <p>A PMF gives the probability at an individual value for a discrete random variable. A PDF is
+                        integrated over a range to obtain probability for a continuous random variable; its height is
+                        not the probability at a point. Follow-up: can a valid density exceed one? Yes, if its total
+                        area remains one.</p>
+                </details>
+                <details id="interview-2">
+                    <summary><span>3–5 YEARS</span> &nbsp; When is a binomial model inappropriate for the number of
+                        model errors?</summary>
+                    <p>It is not exact if the number of trials is not fixed, trials are dependent, or error
+                        probabilities vary across observations. For example, correlated errors on repeated images from
+                        the same patient can violate independence. Inspect the data-generating process and test an
+                        appropriate alternative.</p>
+                </details>
+                <details id="interview-3">
+                    <summary><span>6–8 YEARS</span> &nbsp; How would you assess a Poisson assumption for production
+                        alerts?</summary>
+                    <p>Define the exposure and compare counts across comparable windows; inspect time-varying rates,
+                        clustering and dependence; compare observed variance and tails with predictions; and evaluate on
+                        later representative data. A matching mean and variance is necessary for an ideal Poisson model
+                        but is not proof of fit.</p>
+                </details>
+                <details id="interview-4">
+                    <summary><span>9–12 YEARS</span> &nbsp; How would you communicate distribution uncertainty in
+                        capacity planning?</summary>
+                    <p>State the random variable, units, data window and modeling assumptions; show plausible ranges and
+                        tail probabilities; compare alternative models and parameter sensitivity; and relate the
+                        outcomes to staffing and operational risk. Explain that model uncertainty and changing traffic
+                        can make a single estimate unreliable.</p>
+                </details>
+                <details id="interview-5">
+                    <summary><span>0–2 YEARS</span> &nbsp; What does a cumulative distribution function represent?
+                    </summary>
+                    <p>F(x) = P(X ≤ x). It gives the cumulative probability through x and applies to discrete,
+                        continuous and mixed random variables. In a discrete distribution it can jump at values with
+                        positive probability.</p>
+                </details>
+                <details id="interview-6">
+                    <summary><span>3–5 YEARS</span> &nbsp; How does a Poisson rate change when the observation window
+                        doubles?</summary>
+                    <p>For a homogeneous process with constant rate and the same unit of exposure, the expected count λ
+                        doubles when the duration doubles. This conclusion depends on the constant-rate process
+                        assumption.</p>
+                </details>
+                <details id="interview-7">
+                    <summary><span>6–8 YEARS</span> &nbsp; A model&#39;s average error count fits, but its high-count
+                        tail is too small. What would you investigate?</summary>
+                    <p>Check exposure, clustering, temporal variation, correlated examples, missing labels and parameter
+                        uncertainty; compare predicted and observed tail frequencies on held-out periods and assess
+                        alternatives before using the model for capacity decisions.</p>
+                </details>
+                <details id="interview-8">
+                    <summary><span>9–12 YEARS</span> &nbsp; How would you decide whether a distribution-based alert
+                        model is ready for deployment?</summary>
+                    <p>Define decision-relevant errors and constraints, test calibration and tail performance on
+                        representative future periods and relevant slices, assess sensitivity to model assumptions,
+                        document ownership and rollback, and monitor changing exposure and outcomes. Do not rely solely
+                        on a best-fitting historical curve.</p>
+                </details>
+            </section>
+            <section class="concept references" id="references">
+                <p class="section-kicker">KEEP EXPLORING</p>
+                <h2>References &amp; further reading</h2>
+                <p>Source information checked 28 December 2026. Bracketed numbers in the text refer to this list.</p>
+                <ol>
+                    <li id="ref-1">[1] D. P. Bertsekas and J. N. Tsitsiklis, Introduction to Probability, selected
+                        textbook summary material, MIT OpenCourseWare, Spring 2018. <a
+                            href="https://live.ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf">Read
+                            source ↗</a>.</li>
+                    <li id="ref-2">[2] MIT OpenCourseWare, 18.05 Introduction to Probability and Statistics, probability
+                        readings, Spring 2022. <a
+                            href="https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_probability.pdf">Read
+                            source ↗</a>.</li>
+                    <li id="ref-3">[3] Penn State, STAT 414: The Binomial Distribution. <a
+                            href="https://online.stat.psu.edu/stat414/Lesson10">Read source ↗</a>.</li>
+                    <li id="ref-4">[4] Penn State, STAT 414: The Poisson Distribution. <a
+                            href="https://online.stat.psu.edu/stat414/Lesson12">Read source ↗</a>.</li>
+                    <li id="ref-5">[5] NIST/SEMATECH e-Handbook of Statistical Methods, What do we mean by normal data?
+                        <a href="https://www.itl.nist.gov/div898/handbook/pmc/section5/pmc51.htm">Read source ↗</a>.
+                    </li>
+                </ol>
+            </section>
+            <div class="chapter-end">
+                <div>
+                    <p class="eyebrow">KEEP LEARNING</p>
+                    <h2>One idea at a time.</h2>
+                    <p>Return to the learning path for the next chapter.</p><a class="button primary"
+                        href="../pages/learn.html">Explore the learning path ↗</a>
+                </div><span aria-hidden="true">✳</span>
+            </div>
+        </article>
+    </main>
+    <footer class="wrap footer"><span>✳ &nbsp; Fieldnotes in AI</span><span>A learning journey, one idea at a
+            time.</span><span>FOUNDATION / DRAFT EDITION</span></footer>
+</body>
+
+</html>
