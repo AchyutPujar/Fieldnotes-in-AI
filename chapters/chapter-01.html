@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Understand what AI systems do, how learning from data works, and how to evaluate whether a system is appropriate for a real decision.">
+    <title>Introduction to AI and the Learning Path — Fieldnotes in AI</title>
+    <script src="../assets/theme.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+</head>
+
+<body><a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark"
+                    aria-hidden="true">✳</span><span>Fieldnotes <em>in</em> AI<small>THE AI TEXTBOOK
+                        PROJECT</small></span></a>
+            <nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../pages/learn.html">Learning
+                    path</a><a aria-current="page" href="chapter-01.html">Chapter 01 ↗</a></nav>
+        </div>
+    </header>
+    <main id="main" class="reader-layout wrap">
+        <aside class="reader-sidebar">
+            <p class="eyebrow">YOUR LOCATION</p><a class="back-link" href="../pages/learn.html">← &nbsp; AI READY /
+                FOUNDATION</a>
+            <p class="sidebar-title">In this chapter</p>
+            <nav aria-label="Chapter contents"><a href="#overview">Overview</a><a href="#concept-1">01 &nbsp; What do we
+                    mean by artificial intelligence?</a><a href="#concept-2">02 &nbsp; From a decision to a learning
+                    problem</a><a href="#concept-3">03 &nbsp; Training, validation and test data</a><a
+                    href="#concept-4">04 &nbsp; Evaluating a classifier</a><a href="#concept-5">05 &nbsp; From prototype
+                    to reliable system</a><a href="#concept-6">06 &nbsp; A roadmap for the rest of this textbook</a><a
+                    href="#case-study">Case study</a><a href="#practice">Practice &amp; takeaways</a><a
+                    href="#interviews">Interview preparation</a><a href="#references">References</a></nav>
+        </aside>
+        <article class="chapter">
+            <header class="chapter-header" id="overview">
+                <p class="eyebrow"><a href="../pages/learn.html">AI READY</a> &nbsp; / &nbsp; CHAPTER 01</p>
+                <h1>Introduction to AI and the Learning Path</h1>
+                <p class="chapter-lede">Understand what AI systems do, how learning from data works, and how to evaluate
+                    whether a system is appropriate for a real decision.</p>
+                <div class="chapter-meta"><span>FOUNDATION</span><span>~45 MIN READ</span><span>DRAFT CHAPTER</span>
+                </div>
+            </header>
+            <div class="chapter-intro">
+                <p class="eyebrow">BEFORE YOU BEGIN</p>
+                <div>
+                    <h2>What you will learn</h2>
+                    <p>Distinguish AI, machine learning and deep learning; describe supervised and unsupervised
+                        learning; follow a model from data to deployment; calculate basic classification measures; and
+                        identify leakage, limitations and responsible AI concerns.</p>
+                    <p><strong>Prerequisites:</strong> No prior AI experience is required. You should be comfortable
+                        with simple arithmetic, fractions and percentages.</p>
+                </div>
+            </div>
+            <section class="concept" id="concept-1">
+                <p class="section-kicker">01 / CONCEPT</p>
+                <h2>What do we mean by artificial intelligence?</h2>
+                <h3>Technical explanation</h3>
+                <p>Artificial intelligence is a broad field concerned with computational systems that carry out tasks
+                    associated with capabilities such as perception, language, prediction, planning or decision support.
+                    Machine learning (ML) is a family of approaches in which a system learns patterns from data. Deep
+                    learning (DL) is a subset of ML that uses neural networks with multiple learned layers. These are
+                    useful conceptual relationships, not a guarantee that a system understands the world as a person
+                    does <a href="#ref-1">[1]</a> <a href="#ref-6">[6]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Think of AI as a broad toolbox. A manually written set of rules is one possible tool. A system
+                        that learns patterns from examples is another, and a deep neural network is one way to learn
+                        such patterns. The toolbox analogy helps organize ideas, but it does not imply every AI system
+                        works in the same way or deserves the same level of trust.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>The same task may be approached with several techniques. A rule-based system follows explicit
+                    conditions specified by people; an ML system fits parameters using observations; a neural model
+                    learns a sequence of transformations whose parameters are adjusted during training. The boundaries
+                    of the term AI are debated and vary across contexts. The important question for an engineer is not
+                    whether a product carries the AI label, but whether it performs a useful task reliably under stated
+                    conditions.</p>
+                <h4>A hierarchy, with limits</h4>
+                <p>A common teaching diagram places deep learning inside machine learning and machine learning inside
+                    AI. It is a helpful starting point, but it does not express every relationship between symbolic
+                    reasoning, search, optimization and learning. A deployed application can combine several approaches:
+                    rules for authorization, a learned classifier for ranking, and a human reviewer for exceptions.</p>
+                <h4>Capability versus deployment</h4>
+                <p>A model that predicts well is not a complete service. A working service also needs input collection,
+                    software interfaces, user authorization, monitoring, error handling and people accountable for
+                    outcomes. Throughout this book, model means the learned or specified mathematical mapping; system
+                    means the model together with the surrounding data, software and human processes.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>Consider a support inbox. A rule can route any message containing a known product code to the
+                        relevant team. A trained classifier can use message text to estimate a category. A neural
+                        language model can represent more complex language. Each approach should be tested on the same
+                        relevant messages, with attention to mistakes, privacy and operating cost.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-2">
+                <p class="section-kicker">02 / CONCEPT</p>
+                <h2>From a decision to a learning problem</h2>
+                <h3>Technical explanation</h3>
+                <p>A learning problem defines an input x, an output or target y, a model f with parameters, and an
+                    objective for choosing those parameters. In supervised learning, examples contain inputs and target
+                    labels; in unsupervised learning, algorithms identify structure without supplied task labels.
+                    Reinforcement learning frames interaction in terms of states, actions and rewards, with the aim of
+                    learning behavior over time <a href="#ref-1">[1]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>For supervised learning, imagine examples with answer keys: a message and its correct category.
+                        For unsupervised learning, imagine grouping messages without being told the groups first. For
+                        reinforcement learning, an agent acts and receives feedback over time. These analogies simplify
+                        matters: labels can be wrong, groups may have no useful meaning, and a reward can fail to
+                        represent the real objective.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Start with a decision, the person or system making it, the time at which information is available,
+                    and what action follows a prediction. Classification predicts a category; regression predicts a
+                    numerical value. Clustering groups observations according to a representation and similarity rule,
+                    rather than discovering a uniquely correct grouping. Generative models learn to produce outputs such
+                    as text or images; their usefulness and safety still need evaluation. Reinforcement learning differs
+                    from ordinary supervised prediction because actions can affect later states and feedback.</p>
+                <h4>Features, labels and availability</h4>
+                <p>Features are the information provided to a model, such as a message&#39;s text and arrival time. A
+                    label is the outcome used as a target, such as a verified support category. Before choosing
+                    features, ask whether each one is known when the decision is made. An agent&#39;s final resolution
+                    note may correlate with the correct category but cannot be used to route a new message before that
+                    note exists.</p>
+                <h4>Prediction is not the same as a decision</h4>
+                <p>A model may estimate a probability or score, while a business rule uses that score to trigger an
+                    action. A threshold changes the trade-off between missed cases and unnecessary reviews. A prediction
+                    of high risk does not itself establish the cause of that risk; using the prediction to intervene
+                    requires a separate analysis of consequences and authority.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A housing model receives area, location and other information available at listing time and
+                        predicts sale price. A later inspection outcome is not a valid feature if the intended
+                        prediction must be made before the inspection. A high predicted price is an estimate, not a
+                        causal explanation of why the house will sell for that amount.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-3">
+                <p class="section-kicker">03 / CONCEPT</p>
+                <h2>Training, validation and test data</h2>
+                <h3>Technical explanation</h3>
+                <p>Training chooses model parameters using a training dataset and an objective. A validation dataset
+                    supports model and hyperparameter selection, while a separate test dataset estimates final
+                    performance after those decisions. The estimate is meaningful only to the extent that the test data
+                    represents the intended use and is independent enough for that purpose <a href="#ref-2">[2]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>The training set is the material used to practice, validation is the practice exam used to choose
+                        an approach, and the test set is a final exam set aside until the choices are made. Unlike a
+                        school exam, however, a test set is just a sample from a changing world and may not represent
+                        every future case.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Parameters are values learned from training data, such as model weights. Hyperparameters are choices
+                    controlling the model or training procedure, such as a learning rate or tree depth. If the test set
+                    repeatedly guides model changes, it effectively becomes part of development and its reported score
+                    can be optimistic. For time-dependent prediction, a later-period test set may better reflect the
+                    intended use; for repeated observations from the same person or device, group-aware splitting can
+                    prevent correlated examples appearing on both sides.</p>
+                <h4>Overfitting and underfitting</h4>
+                <p>An overfit model performs well on data it has seen but generalizes poorly to relevant new examples.
+                    Underfitting occurs when the model or training process fails to capture useful patterns, leading to
+                    poor performance even on training data. A train–validation gap can signal overfitting, but diagnosis
+                    also requires checking data quality, distribution differences and the measurement process.</p>
+                <h4>Data leakage</h4>
+                <p>Leakage occurs when model development uses information that would not be available at prediction time
+                    or otherwise contaminates the evaluation. Fitting preprocessing or feature selection using the
+                    entire dataset before splitting can leak information from the test set. Split first; learn
+                    data-dependent transformations using only the appropriate training portion, and apply those fitted
+                    transformations consistently to validation and test data <a href="#ref-3">[3]</a>.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>Suppose a dataset contains 1,000 independently sampled messages. A team assigns 700 to training,
+                        150 to validation and 150 to test. It fits the vocabulary on the 700 training messages, chooses
+                        a model on validation results, then evaluates the selected model once on the held-out test set.
+                        If the same customer has many related messages, a customer-level split may be more appropriate
+                        than a random split.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-4">
+                <p class="section-kicker">04 / CONCEPT</p>
+                <h2>Evaluating a classifier</h2>
+                <h3>Technical explanation</h3>
+                <p>For binary classification, a confusion matrix counts true positives (TP), false positives (FP), true
+                    negatives (TN) and false negatives (FN). Accuracy = (TP + TN)/(TP + FP + TN + FN); precision =
+                    TP/(TP + FP); recall = TP/(TP + FN), assuming the relevant denominator is nonzero <a
+                        href="#ref-4">[4]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A classifier can make two different mistakes: raise an alarm when nothing is wrong, or miss a
+                        case that needed attention. Accuracy combines correct decisions; precision asks how often
+                        flagged cases were actually positive; recall asks how many actual positive cases were found.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Choose the positive class deliberately and agree on which mistake is more costly in the intended
+                    workflow. Accuracy can be misleading for rare outcomes: a system that always predicts the majority
+                    class may achieve a high accuracy while finding no positive cases. Precision and recall depend on
+                    the threshold and on the population. Report the counts behind the percentages and state what happens
+                    when a denominator is zero. For small datasets, sampling uncertainty can be large; compare models
+                    with appropriate uncertainty rather than treating tiny changes as certain improvements.</p>
+                <h4>Thresholds and real costs</h4>
+                <p>Lowering a threshold generally flags more examples, but the exact effect depends on the scores and
+                    dataset. This can increase the review workload as well as the number of detected positives. Select a
+                    threshold using validation data, operational capacity and agreed error costs; then measure the
+                    selected policy on the held-out test set.</p>
+                <h4>Performance across groups</h4>
+                <p>An overall metric is an average and can hide poor results for a smaller group. Evaluate relevant
+                    slices such as language or device type when appropriate and lawful, taking care with small sample
+                    sizes and sensitive data. Differences in measured performance require investigation; no single
+                    metric captures every fairness concern <a href="#ref-5">[5]</a>.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A system reviews 100 messages: TP = 30, FP = 10, TN = 50 and FN = 10. Accuracy is (30 + 50)/100 =
+                        80%. Precision is 30/(30 + 10) = 75%. Recall is 30/(30 + 10) = 75%. The counts add to 100, and
+                        the positive class contains 40 actual cases.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-5">
+                <p class="section-kicker">05 / CONCEPT</p>
+                <h2>From prototype to reliable system</h2>
+                <h3>Technical explanation</h3>
+                <p>A production ML lifecycle includes problem definition, data collection, training, evaluation,
+                    deployment, monitoring and maintenance. Performance observed on a held-out dataset may change when
+                    the deployed population, inputs or input–outcome relationship changes <a href="#ref-2">[2]</a>.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>A model is not finished when it produces a good score. It must work in a real workflow, and
+                        someone needs to notice and respond when conditions change.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Specify the service&#39;s inputs, outputs, latency, ownership and fallback. Version the model, data
+                    and preprocessing; log enough information to investigate problems while protecting sensitive
+                    information. Monitor service health, input characteristics and outcome quality when labels become
+                    available. A change in input distribution is a reason to investigate, not automatic proof that
+                    performance has degraded. Feedback loops matter: if users act on predictions, subsequent data may
+                    reflect those actions rather than the original conditions.</p>
+                <h4>Human review and uncertainty</h4>
+                <p>Human review can reduce harm when used appropriately, but reviewers need relevant evidence, adequate
+                    time and clear authority. A confidence score should not be assumed calibrated or interpreted as
+                    certainty without measurement. Define when a system should abstain, escalate or fall back to a
+                    simpler process.</p>
+                <h4>Governance and accountability</h4>
+                <p>The NIST AI Risk Management Framework organizes activities around govern, map, measure and manage. In
+                    practice this means identifying the context and affected people, assigning responsibilities,
+                    measuring relevant risks, and deciding how to respond and monitor over time. It is a voluntary
+                    framework, not a substitute for determining applicable legal requirements <a href="#ref-5">[5]</a>.
+                </p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A ticket-routing model is deployed with a manual correction option. The team tracks response time
+                        and misrouted cases, checks whether new product categories appear, and can return to the
+                        previous routing rules if the service fails.</p>
+                </div>
+            </section>
+            <section class="concept" id="concept-6">
+                <p class="section-kicker">06 / CONCEPT</p>
+                <h2>A roadmap for the rest of this textbook</h2>
+                <h3>Technical explanation</h3>
+                <p>The learning path develops probability and statistics, machine learning and neural networks, domain
+                    specializations, and generative AI systems. These topics build on one another but can also be
+                    revisited as a reference when solving a particular problem.</p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>You do not need to understand every advanced topic before you start. Build the foundations,
+                        practice with a small example, then follow the subjects that match your work.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Probability helps quantify uncertainty; statistics supports inference from samples; ML introduces
+                    learning and evaluation; deep learning develops neural architectures and training. Specializations
+                    apply these ideas to text, vision, speech, operations and security. Generative AI adds models that
+                    produce content and retrieval systems that can supply external context. Responsible design and
+                    evaluation apply throughout, not only in a dedicated chapter.</p>
+                <h4>How to read a technical chapter</h4>
+                <p>First identify the task and assumptions. Read the formal explanation and define every unfamiliar
+                    term; use the plain-language explanation to build intuition; then work through the example without
+                    looking at the solution. Finally, compare the approach with alternatives and ask how it can fail in
+                    the actual setting.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A learner building a document assistant can study Chapter 2 for probability, Chapter 9 for an
+                        introduction to language models, Chapters 41–42 for retrieval-augmented generation, and Chapter
+                        33 for AI security. Revisiting earlier chapters is normal when a new concept exposes a gap.</p>
+                </div>
+            </section>
+            <section class="concept" id="case-study">
+                <p class="section-kicker">CONNECT THE IDEAS</p>
+                <h2>Case study: routing customer support messages</h2>
+                <p>Problem and scope: A company wants to direct incoming product-support messages to one of three teams.
+                    The current process is manual. The goal is to reduce routing delay without increasing the number of
+                    customers who reach the wrong team. The model recommends a team; a human can correct the
+                    recommendation.</p>
+                <p>Data and assumptions: The team collects historical messages and their verified final categories,
+                    subject to privacy and retention rules. It removes information that would not be available at
+                    routing time, including final resolution notes. Labels can contain past mistakes, so a sample is
+                    independently reviewed. The evaluation data should reflect the languages, product types and traffic
+                    expected after deployment.</p>
+                <p>Baseline and split: The team first measures existing manual routing and a simple keyword rule. It
+                    reserves a recent period for final testing and uses earlier training and validation data to choose
+                    the model. If several messages belong to the same conversation, they should remain together where
+                    needed to avoid overly optimistic evaluation. The appropriate split depends on whether the service
+                    will handle new conversations, existing customers or both.</p>
+                <p>Evaluation and decision: Measure per-category precision and recall, confusion patterns, routing
+                    delay, manual review load and performance for relevant language groups. Agree in advance on
+                    acceptable errors and capacity. If the model offers no meaningful improvement or cannot meet privacy
+                    and operational constraints, keep the baseline.</p>
+                <p>Deployment and monitoring: Release gradually with a fallback to manual routing. Record model and data
+                    versions, monitor latency and corrected routes, and periodically review examples when outcomes
+                    become available. Corrections may be incomplete or biased, so they are not automatically ground
+                    truth. Assign an owner to investigate changes and decide whether to update or withdraw the model.
+                </p>
+            </section>
+            <section class="concept" id="practice">
+                <p class="section-kicker">PUT IT TO WORK</p>
+                <h2>Practice &amp; takeaways</h2>
+                <p>A team has 100 test messages. The positive category has 20 messages. The classifier identifies 15 of
+                    them and incorrectly flags 5 negative messages as positive. Calculate precision and recall.</p>
+                <details>
+                    <summary>Reveal answer and reasoning</summary>
+                    <p>TP = 15, FN = 5 and FP = 5. Precision = 15/(15 + 5) = 75%; recall = 15/(15 + 5) = 75%. There are
+                        80 actual negatives and 75 true negatives, so accuracy is (15 + 75)/100 = 90%. Report the counts
+                        as well as the percentages.</p>
+                </details>
+                <h3>Review exercises</h3>
+                <details>
+                    <summary>Exercise 1: Classify the task: predict next month&#39;s electricity consumption in
+                        kilowatt-hours.</summary>
+                    <p>This is a regression problem if the target is a numerical consumption value. The split and
+                        features must reflect what is known at prediction time.</p>
+                </details>
+                <details>
+                    <summary>Exercise 2: A model achieves 99% accuracy when only 1% of examples are positive. What
+                        simple baseline could achieve this, and what is its recall?</summary>
+                    <p>Always predicting negative gives 99% accuracy and zero recall for the positive class, assuming
+                        the dataset has at least one positive example.</p>
+                </details>
+                <details>
+                    <summary>Exercise 3: Why can fitting a text vocabulary on all data before splitting cause a problem?
+                    </summary>
+                    <p>It allows information from the evaluation set to influence a learned preprocessing step. Fit the
+                        vocabulary on training data and apply it unchanged to validation and test data.</p>
+                </details>
+                <details>
+                    <summary>Exercise 4: A support-routing model is accurate overall but performs badly on a small
+                        language group. What should the team do?</summary>
+                    <p>Check sample size and labels, measure group-specific errors with uncertainty, investigate data
+                        and workflow differences, consult affected stakeholders and evaluate potential improvements
+                        before rollout.</p>
+                </details>
+                <details>
+                    <summary>Exercise 5: Why is a recent-period test set sometimes preferable to a random split?
+                    </summary>
+                    <p>If predictions will be made on future data, a later-period holdout can better reflect temporal
+                        ordering and reduce certain forms of look-ahead leakage. It is not automatically representative
+                        of every future shift.</p>
+                </details>
+                <details>
+                    <summary>Exercise 6: Give one reason a high model score may not lead to a useful service.</summary>
+                    <p>The model may arrive too late, create too much review work, lack access to valid inputs, violate
+                        privacy expectations or have no reliable fallback.</p>
+                </details>
+                <h3>Common mistakes</h3>
+                <ul>
+                    <li>Treating AI, machine learning and deep learning as interchangeable.</li>
+                    <li>Measuring training performance and calling it real-world performance.</li>
+                    <li>Using a feature that is only available after the prediction should be made.</li>
+                    <li>Selecting a system on accuracy alone when class imbalance or error costs matter.</li>
+                    <li>Assuming a model score establishes a causal explanation or proves a safe deployment.</li>
+                </ul>
+                <h3>Remember</h3>
+                <p>An AI system is a socio-technical solution to a defined problem. Choose a baseline, evaluate on
+                    appropriate held-out data, understand the consequences of errors and maintain the system after
+                    deployment.</p>
+            </section>
+            <section class="concept" id="interviews">
+                <p class="section-kicker">PREPARE TO EXPLAIN</p>
+                <h2>Interview practice</h2>
+                <p>Experience bands suggest discussion depth; everyone can try every question.</p>
+                <details id="interview-1">
+                    <summary><span>0–2 YEARS</span> &nbsp; How are AI, machine learning and deep learning related? Give
+                        an example that does not use machine learning.</summary>
+                    <p>Machine learning is commonly treated as a subset of AI, and deep learning as a subset of ML using
+                        multi-layer neural networks. A rule-based support router can follow human-written conditions
+                        without learning from data. These categories are useful teaching aids rather than a complete
+                        taxonomy of every AI technique.</p>
+                </details>
+                <details id="interview-2">
+                    <summary><span>3–5 YEARS</span> &nbsp; How would you compare a neural model with a keyword baseline
+                        for ticket routing?</summary>
+                    <p>Define the routing decision and error costs, hold out representative test conversations, choose
+                        models on training and validation data, and compare per-class quality, latency, privacy, review
+                        workload and maintenance. Choose the neural model only if its measured benefit justifies its
+                        additional cost and risks.</p>
+                </details>
+                <details id="interview-3">
+                    <summary><span>6–8 YEARS</span> &nbsp; A model looks strong offline but fails after deployment. How
+                        would you investigate?</summary>
+                    <p>First contain harm and confirm the serving pipeline works. Compare production inputs and
+                        preprocessing with training, check data and label leakage, inspect latency and missing features,
+                        measure errors by relevant slice, and investigate distribution change and delayed labels. Record
+                        hypotheses and validate fixes on independent data before a controlled re-release.</p>
+                </details>
+                <details id="interview-4">
+                    <summary><span>9–12 YEARS</span> &nbsp; How would you decide whether an organization should deploy
+                        an AI system at all?</summary>
+                    <p>Frame the affected decision, benefits and potential harms; compare a human or rules-based
+                        baseline; assess data rights, security, fairness and reliability; define evidence, ownership and
+                        escalation; and run a bounded evaluation. Proceed only if the expected value and controls are
+                        appropriate, and retain the option to stop or revert when evidence is insufficient.</p>
+                </details>
+            </section>
+            <section class="concept references" id="references">
+                <p class="section-kicker">KEEP EXPLORING</p>
+                <h2>References &amp; further reading</h2>
+                <p>Source information checked 28 December 2026. Bracketed numbers in the text refer to this list.</p>
+                <ol>
+                    <li id="ref-1">[1] Google for Developers, Machine Learning Crash Course. <a
+                            href="https://developers.google.com/machine-learning/crash-course">Read source ↗</a>.</li>
+                    <li id="ref-2">[2] Google for Developers, Datasets: Dividing the original dataset. <a
+                            href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">Read
+                            source ↗</a>.</li>
+                    <li id="ref-3">[3] scikit-learn, Common pitfalls and recommended practices. <a
+                            href="https://scikit-learn.org/stable/common_pitfalls.html">Read source ↗</a>.</li>
+                    <li id="ref-4">[4] Google for Developers, Classification: Accuracy, recall, precision, and related
+                        metrics. <a
+                            href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Read
+                            source ↗</a>.</li>
+                    <li id="ref-5">[5] National Institute of Standards and Technology, Artificial Intelligence Risk
+                        Management Framework (AI RMF 1.0), 2023. <a
+                            href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">Read source ↗</a>.</li>
+                    <li id="ref-6">[6] Massachusetts Institute of Technology, Artificial Intelligence, MIT
+                        OpenCourseWare, Spring 2005. <a
+                            href="https://ocw.mit.edu/courses/6-034-artificial-intelligence-spring-2005/">Read source
+                            ↗</a>.</li>
+                </ol>
+            </section>
+            <div class="chapter-end">
+                <div>
+                    <p class="eyebrow">KEEP LEARNING</p>
+                    <h2>One idea at a time.</h2>
+                    <p>Return to the learning path for the next chapter.</p><a class="button primary"
+                        href="../pages/learn.html">Explore the learning path ↗</a>
+                </div><span aria-hidden="true">✳</span>
+            </div>
+        </article>
+    </main>
+    <footer class="wrap footer"><span>✳ &nbsp; Fieldnotes in AI</span><span>A learning journey, one idea at a
+            time.</span><span>FOUNDATION / DRAFT EDITION</span></footer>
+</body>
+
+</html>
