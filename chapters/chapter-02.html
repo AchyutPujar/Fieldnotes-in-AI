@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Learn probability, conditional probability, independence, total probability, and Bayes' theorem.">
+    <title>Probability and uncertainty — Fieldnotes in AI</title>
+    <script src="../assets/theme.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+</head>
+
+<body><a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark"
+                    aria-hidden="true">✳</span><span>Fieldnotes <em>in</em> AI<small>THE OPEN TEXTBOOK
+                        PROJECT</small></span></a>
+            <nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../pages/learn.html">Learning
+                    path</a><a aria-current="page" href="chapter-02.html">Chapter 02 <span
+                        aria-hidden="true">↗</span></a></nav>
+        </div>
+    </header>
+    <main id="main" class="reader-layout wrap">
+        <aside class="reader-sidebar">
+            <p class="eyebrow">YOUR LOCATION</p><a class="back-link" href="../pages/learn.html">← &nbsp; AI READY /
+                FOUNDATION</a>
+            <p class="sidebar-title">In this chapter</p>
+            <nav aria-label="Chapter contents"><a href="#overview">Overview</a><a href="#events">01 &nbsp; Events &amp;
+                    probability</a><a href="#rules">02 &nbsp; Probability rules</a><a href="#conditional">03 &nbsp;
+                    Conditional probability</a><a href="#independence">04 &nbsp; Independence</a><a href="#bayes">05
+                    &nbsp; Total probability &amp; Bayes</a><a href="#case-study">Case study &amp; Python</a><a
+                    href="#practice">Practice &amp; takeaways</a><a href="#interviews">Interview preparation</a><a
+                    href="#references">References</a></nav>
+            <div class="sidebar-note">✳<p>Understanding grows<br>one idea at a time.</p>
+            </div>
+        </aside>
+        <article class="chapter">
+            <header class="chapter-header" id="overview">
+                <p class="eyebrow"><a href="../pages/learn.html">AI READY</a> &nbsp; / &nbsp; CHAPTER 02</p>
+                <h1>Probability<br>&amp; <em>uncertainty.</em></h1>
+                <p class="chapter-lede">A language for reasoning about what might happen—and how our beliefs change when
+                    we learn something new.</p>
+                <div class="chapter-meta"><span>FOUNDATION</span><span>~55 MIN READ</span><span>5
+                        CONCEPTS</span><span>EXPANDED DRAFT</span></div>
+            </header>
+            <div class="chapter-intro">
+                <p class="eyebrow">BEFORE YOU BEGIN</p>
+                <div>
+                    <h2>The shape of this chapter</h2>
+                    <p>You do not need prior probability knowledge. Familiarity with fractions, percentages, and basic
+                        algebra will help. We start with precise definitions, then translate each idea into everyday
+                        language before working through examples.</p>
+                    <p><strong>By the end, you can:</strong> describe events and basic probability operations; calculate
+                        conditional probabilities; distinguish independence from dependence; and apply total probability
+                        and Bayes’ theorem to a decision.</p>
+                </div>
+            </div>
+
+            <section class="concept" id="events">
+                <p class="section-kicker">01 / THE STARTING POINT</p>
+                <h2>Events and probability</h2>
+                <h3>Technical explanation</h3>
+                <p>A <strong>sample space</strong> Ω is the set of possible outcomes of a specified experiment. An
+                    <strong>event</strong> is a subset of Ω. A probability model assigns each event A a number P(A)
+                    between 0 and 1, with P(Ω) = 1; probabilities of mutually exclusive events add. The model describes
+                    uncertainty under its stated assumptions. <a href="#ref-1">[1]</a></p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Imagine a bag containing possible outcomes. An event is a selection of outcomes you care about;
+                        its probability tells you how much of the model’s total likelihood belongs to that selection.
+                        The “bag” is an illustration: outcomes need not be equally likely or physically countable.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>A probability of 0 means an event is assigned zero probability under the model; it does not
+                    necessarily mean the event is logically impossible. For example, an individual outcome in a
+                    continuous model can have probability 0. Likewise, probability 1 does not rule out every logically
+                    possible exception. Probabilities describe a model, not a guarantee about one future observation.
+                    Repeated-trial frequencies may approach model probabilities under appropriate assumptions.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>Roll a fair six-sided die. For A = “roll an even number,” A = {2, 4, 6}. The six outcomes are
+                        equally likely, so P(A) = 3/6 = <strong>1/2</strong>. Equal likelihood is an assumption, not a
+                        general rule for every sample space.</p>
+                </div>
+                <h3>Outcomes, events and probability models</h3>
+                <p>A random experiment is a process whose result is uncertain before observation. An outcome is one
+                    possible result; an event is a collection of outcomes. For two coin tosses, a useful sample space is
+                    Ω = {HH, HT, TH, TT}, where H is heads, T is tails and order is recorded. The event “exactly one
+                    head” is {HT, TH}. Under the additional assumption of independent fair tosses, each outcome has
+                    probability 1/4 and the event has probability 1/2. If the coins are biased or dependent, the
+                    outcomes need not have equal probabilities. <a href="#ref-1">[1]</a></p>
+                <p><strong>Three basic requirements:</strong> probabilities are nonnegative; the whole sample space has
+                    probability one; and probabilities of mutually exclusive events add, including countable collections
+                    when the model supports them. An event cannot have a probability below zero or above one. These
+                    requirements constrain a model but do not prove its assumptions match reality.</p>
+                <div class="example"><span>WORKED EXAMPLE / WEIGHTED OUTCOMES</span>
+                    <p>Suppose a three-state service model assigns P(healthy) = 0.8, P(slow) = 0.15 and P(unavailable) =
+                        0.05. The values sum to 1. The event “not healthy” contains slow and unavailable, so P(not
+                        healthy) = 0.15 + 0.05 = <strong>0.20</strong>. It would be incorrect to assign each state
+                        probability 1/3 merely because there are three states.</p>
+                </div>
+                <h3>What a probability statement means</h3>
+                <p>A frequency interpretation connects probability to the long-run relative frequency of an event under
+                    suitable repeated-trial assumptions. A Bayesian interpretation uses probability to represent
+                    uncertainty conditional on stated knowledge and modeling assumptions. Both require careful
+                    definition of the event and population. Observed frequency in a small sample can differ
+                    substantially from a model probability; neither a numerical estimate nor a repeated-run average
+                    eliminates measurement and sampling uncertainty.</p>
+            </section>
+
+            <section class="concept" id="rules">
+                <p class="section-kicker">02 / COMBINING EVENTS</p>
+                <h2>Probability rules</h2>
+                <h3>Technical explanation</h3>
+                <p>The <strong>union</strong> A ∪ B means A or B or both; the <strong>intersection</strong> A ∩ B means
+                    both; and the <strong>complement</strong> Aᶜ means A does not occur. Their basic rules are: <a
+                        href="#ref-1">[1]</a></p>
+                <div class="formula"
+                    aria-label="Probability of A union B equals probability of A plus probability of B minus probability of A intersection B">
+                    <span>P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</span><span>P(Aᶜ) = 1 − P(A)</span></div>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>When counting people who meet either of two conditions, add the groups and subtract the people
+                        counted twice. A complement is everyone outside a chosen group.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>If events are mutually exclusive, their intersection is empty and its probability is zero. Do not
+                    assume that “or” excludes overlap. Complements are often easier to compute: the chance of at least
+                    one success equals one minus the chance of no successes.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>On a fair die, let A = even and B = greater than 3. P(A) = 3/6, P(B) = 3/6, and P(A ∩ B) = 2/6
+                        for {4, 6}. Thus P(A ∪ B) = 4/6 = <strong>2/3</strong>.</p>
+                </div>
+                <h3>Deriving the union rule</h3>
+                <p>The event A ∪ B can be divided into the nonoverlapping parts A and B outside A. Since P(B outside A)
+                    = P(B) − P(A ∩ B), adding the parts gives P(A ∪ B) = P(A) + P(B) − P(A ∩ B). Subtracting the overlap
+                    avoids counting it twice. This rule applies whether or not A and B are independent. <a
+                        href="#ref-1">[1]</a></p>
+                <h3>“At least one” and complements</h3>
+                <p>The opposite of “at least one alert” is “no alerts,” so P(at least one alert) = 1 − P(no alerts).
+                    Multiplying individual no-alert probabilities requires an appropriate independence assumption; the
+                    complement rule itself does not. For three independent checks with alert probabilities 0.1 each,
+                    P(no alerts) = 0.9³ = 0.729 and P(at least one alert) = <strong>0.271</strong>. If the checks share
+                    a fault or data source, the independence calculation may not apply.</p>
+                <div class="example"><span>WORKED EXAMPLE / OVERLAPPING GROUPS</span>
+                    <p>In 100 documents, 40 mention security, 35 mention privacy and 15 mention both. A uniformly
+                        selected document mentions at least one of these topics with probability (40 + 35 − 15)/100 =
+                        <strong>0.60</strong>. The chance it mentions neither is 1 − 0.60 = 0.40. Uniform selection from
+                        this collection is an explicit assumption.</p>
+                </div>
+            </section>
+
+            <section class="concept" id="conditional">
+                <p class="section-kicker">03 / NEW INFORMATION</p>
+                <h2>Conditional probability</h2>
+                <h3>Technical explanation</h3>
+                <p>For P(B) &gt; 0, the probability of A given B is the joint probability of A and B divided by the
+                    probability of B. Rearranging gives the multiplication rule. <a href="#ref-2">[2]</a></p>
+                <div class="formula"><span>P(A | B) = P(A ∩ B) / P(B)</span><span>P(A ∩ B) = P(A | B) P(B)</span></div>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Once you know B happened, look only at outcomes consistent with B. Ask what fraction of that
+                        restricted group also satisfies A. This picture is especially intuitive for equally likely
+                        outcomes; in general, use probability weights rather than counting outcomes.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>The direction matters: P(A | B) usually differs from P(B | A). Conditional probability can inform
+                    decisions such as whether to review an alert, but an action also depends on its costs, benefits, and
+                    consequences. A probability estimated from old or unrepresentative data may not apply to a new
+                    population.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A fair die lands on a number greater than 3, so the possible outcomes are {4, 5, 6}. Two are
+                        even. Therefore P(even | greater than 3) = <strong>2/3</strong>, versus the unconditional
+                        P(even) = 1/2.</p>
+                </div>
+                <h3>Conditioning changes the reference population</h3>
+                <p>The denominator in P(A | B) is P(B), not P(A). The vertical bar means “given,” not “caused by.” We
+                    require P(B) &gt; 0 for this elementary definition. When an event has probability zero in a
+                    continuous model, conditioning needs a more careful construction; one cannot simply divide by zero.
+                    Chapter 3 introduces continuous distributions.</p>
+                <div class="example"><span>WORKED EXAMPLE / DIRECTION MATTERS</span>
+                    <p>Among 100 support tickets, 40 are urgent, 30 are billing-related, and 20 are both. P(urgent |
+                        billing) = 20/30 ≈ <strong>66.7%</strong>, whereas P(billing | urgent) = 20/40 =
+                        <strong>50%</strong>. The numerator is the same, but each question uses a different reference
+                        group. Neither number alone says that billing issues cause urgency.</p>
+                </div>
+                <h3>Chain rule</h3>
+                <p>For events with the necessary conditioning probabilities defined, repeated use of the multiplication
+                    rule gives P(A ∩ B ∩ C) = P(A)P(B | A)P(C | A ∩ B). This is an identity; it does not assume
+                    independence. For example, if P(A) = 0.5, P(B | A) = 0.4 and P(C | A ∩ B) = 0.2, the joint
+                    probability is 0.5 × 0.4 × 0.2 = <strong>0.04</strong>. Conditioning terms must match the
+                    information available at each step. <a href="#ref-2">[2]</a></p>
+            </section>
+
+            <section class="concept" id="independence">
+                <p class="section-kicker">04 / WHAT CHANGES?</p>
+                <h2>Independence &amp; dependence</h2>
+                <h3>Technical explanation</h3>
+                <p>Events A and B are independent when P(A ∩ B) = P(A)P(B). If P(B) &gt; 0, this is equivalent to P(A |
+                    B) = P(A). Otherwise they are dependent. Independence is a property of the specified probability
+                    model, not a conclusion to assume from a story. <a href="#ref-1">[1]</a></p>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>Learning that B happened does not change the chance of A when they are independent. For dependent
+                        events, that information changes the answer.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>Two draws with replacement can be modeled as independent if each draw uses the same random mechanism.
+                    Without replacement, the first draw changes the contents and generally changes the second
+                    probability. Mutually exclusive events with positive probabilities are not independent: if one
+                    occurs, the other cannot. Independence does not automatically imply causation or establish
+                    independence after conditioning on a third variable.</p>
+                <div class="example"><span>WORKED EXAMPLE</span>
+                    <p>A bag contains three red and two blue balls. Draw twice without replacement. P(second red | first
+                        red) = 2/4, while P(second red | first blue) = 3/4. The first draw changes the second
+                        probability, so the events are dependent.</p>
+                </div>
+                <h3>Independence is a modeling claim</h3>
+                <p>Two events are independent exactly when their joint probability equals the product of their marginal
+                    probabilities. Observing little association in a finite sample does not prove independence: the
+                    sample may be small, noisy or unrepresentative. Conversely, dependence need not imply a direct
+                    causal connection; a third factor can affect both events. Conditional independence given a third
+                    event is a separate claim and does not automatically follow from ordinary independence.</p>
+                <div class="example"><span>WORKED EXAMPLE / REPLACEMENT</span>
+                    <p>From a bag with 3 red and 2 blue balls, draw twice. With replacement and independent draws, P(two
+                        red) = (3/5)(3/5) = <strong>9/25</strong>. Without replacement, P(two red) = (3/5)(2/4) =
+                        <strong>3/10</strong>. The second conditional probability changes because the first ball is no
+                        longer in the bag.</p>
+                </div>
+                <h3>Pairwise does not always mean mutual independence</h3>
+                <p>For two independent fair tosses, let A be “the first is heads,” B be “the second is heads” and C be
+                    “the outcomes match.” Each event has probability 1/2, and each pair has joint probability 1/4, so
+                    the events are pairwise independent. But P(A ∩ B ∩ C) = P(HH) = 1/4, while P(A)P(B)P(C) = 1/8. They
+                    are not mutually independent. Checking every pair is therefore insufficient for a claim of mutual
+                    independence among three or more events.</p>
+            </section>
+
+            <section class="concept" id="bayes">
+                <p class="section-kicker">05 / UPDATING BELIEFS</p>
+                <h2>Total probability &amp; Bayes’ theorem</h2>
+                <h3>Technical explanation</h3>
+                <p>Suppose A₁ through Aₙ form a partition of the sample space: they are mutually exclusive and
+                    collectively exhaustive, with positive probabilities. For an event B, the law of total probability
+                    sums the contributions from each partition. If P(B) &gt; 0, Bayes’ theorem then reverses a
+                    conditional probability. <a href="#ref-1">[1]</a></p>
+                <div class="formula"><span>P(B) = Σᵢ P(B | Aᵢ)P(Aᵢ)</span><span>P(A | B) = P(B | A)P(A) / P(B)</span>
+                </div>
+                <div class="plain-box"><span>IN PLAIN LANGUAGE</span>
+                    <p>First count all the ways an alert can occur: from real problems and from false alarms. Then ask
+                        what share of all alerts came from real problems. The calculation describes the model and its
+                        assumptions; it does not decide what action is best on its own.</p>
+                </div>
+                <h3>Go deeper</h3>
+                <p>P(A) is the <strong>prior</strong>, P(B | A) is the likelihood of the observed evidence under A, and
+                    P(A | B) is the <strong>posterior</strong>. The denominator normalizes over all ways B can occur. A
+                    rare event can remain unlikely after a positive alert even when the alert is fairly accurate. Check
+                    whether the prior and error rates match the population and conditions in which the system is
+                    deployed.</p>
+                <div class="example"><span>WORKED EXAMPLE / ALERT TRIAGE</span>
+                    <p>Suppose 1% of 10,000 transactions are fraudulent. An alert catches 90% of fraudulent transactions
+                        and flags 5% of legitimate ones. These are illustrative assumptions, not measured rates.</p>
+                    <div class="count-grid">
+                        <div><strong>90</strong><small>TRUE ALERTS<br>100 × 90%</small></div>
+                        <div><strong>495</strong><small>FALSE ALERTS<br>9,900 × 5%</small></div>
+                        <div><strong>15.4%</strong><small>FRAUD GIVEN ALERT<br>90 / 585</small></div>
+                    </div>
+                    <p>Total alerts = 90 + 495 = 585. Therefore P(fraud | alert) = 90/585 ≈ <strong>15.4%</strong>. A
+                        decision to block, review, or allow a transaction also depends on review capacity and the cost
+                        of each error.</p>
+                </div>
+                <h3>Why the denominator matters</h3>
+                <p>For an event A and evidence B, the product P(B | A)P(A) gives the joint probability P(A ∩ B). The
+                    evidence B can arise both when A occurs and when it does not. Thus P(B) = P(B | A)P(A) + P(B |
+                    Aᶜ)P(Aᶜ), provided the conditional terms used are defined. Dividing the joint by this total yields
+                    P(A | B). This derivation makes the two distinct sources of evidence visible. <a
+                        href="#ref-3">[3]</a></p>
+                <div class="example"><span>WORKED EXAMPLE / TWO FACTORIES</span>
+                    <p>Factory A makes 60% of items and has a 2% defect rate; factory B makes 40% and has a 5% defect
+                        rate. Let D be “defective.” By total probability, P(D) = (0.60)(0.02) + (0.40)(0.05) = 0.032.
+                        Given a defective item, P(B | D) = (0.40)(0.05)/0.032 = <strong>0.625</strong>. B produces fewer
+                        items overall but accounts for 62.5% of the defects under this model.</p>
+                </div>
+                <h3>Using the result to make a decision</h3>
+                <p>A posterior is one input to a decision. Suppose P(fraud | alert) = 2/13 ≈ 15.38%, a false block costs
+                    10 units, and allowing a fraudulent transaction costs 100 units. If all other losses are zero,
+                    expected loss per alert is (1 − 2/13) × 10 ≈ 8.46 units for blocking and (2/13) × 100 ≈ 15.38 units
+                    for allowing. Blocking has lower expected loss under these assumptions. Real decisions may require a
+                    review option, legal and customer-impact constraints, uncertain cost estimates, and subgroup
+                    evaluation; this example does not establish a real deployment policy. <a href="#ref-4">[4]</a></p>
+            </section>
+
+            <section class="concept" id="case-study">
+                <p class="section-kicker">CONNECT THE IDEAS</p>
+                <h2>Case study: fraud alert triage</h2>
+                <h3>Problem and assumptions</h3>
+                <p>An organization evaluates a proposed alert on 10,000 transactions. Assume, for illustration, that the
+                    fraud rate is 1%, sensitivity is 90% and the false-positive rate is 5%, and that these probabilities
+                    apply to the transactions being evaluated. These are model inputs, not measured statistics. An alert
+                    is a signal to support a decision, not a verdict that a transaction is fraudulent.</p>
+                <h3>Step 1: account for every transaction</h3>
+                <p>Of 10,000 transactions, the expected numbers are 100 fraudulent and 9,900 legitimate. Of the
+                    fraudulent transactions, 90 are alerted and 10 are missed. Of the legitimate transactions, 495 are
+                    alerted and 9,405 are not. These expected counts add up to 10,000; actual counts in a real sample
+                    vary.</p>
+                <h3>Step 2: update after an alert</h3>
+                <p>Among an expected 585 alerts, 90 are fraudulent. Therefore P(fraud | alert) = 90/585 = <strong>2/13 ≈
+                        15.38%</strong>. The 90% sensitivity is P(alert | fraud), a different conditional probability. A
+                    change in fraud prevalence or false-positive rate changes the posterior even if sensitivity stays
+                    fixed.</p>
+                <h3>Step 3: turn analysis into an operational plan</h3>
+                <p>Before choosing an action, estimate the costs of missed fraud, false blocks, reviews and delays;
+                    assess review capacity and calibration; and check data quality and relevant subgroup effects.
+                    Document who can override a decision and how a person can correct an error. Monitor missed fraud as
+                    well as the cases flagged for review; labels based only on reviewed alerts can give a misleading
+                    picture.</p>
+                <h3>Reproducible calculation</h3>
+                <p>The following example uses only Python's standard library. It was checked with Python 3.13.5. From
+                    the website folder, run <code>python examples/chapter-02-bayes.py</code>. The expected output is a
+                    posterior of 15.38%, expected loss per alert of 8.46 for blocking and 15.38 for allowing, and the
+                    lower-loss action “block” under the stated simplified assumptions. <a
+                        href="../examples/chapter-02-bayes.py">Open the Python example</a>.</p>
+                <pre class="code-example"><code>prior, sensitivity, false_positive_rate = 0.01, 0.90, 0.05
+p_alert = sensitivity * prior + false_positive_rate * (1 - prior)
+p_fraud_given_alert = sensitivity * prior / p_alert
+print(f"P(fraud | alert): {p_fraud_given_alert:.2%}")</code></pre>
+                <p>This calculation assumes known, applicable probabilities; it does not estimate uncertainty, validate
+                    the rates, account for review or establish a production decision rule.</p>
+            </section>
+            <section class="concept" id="practice">
+                <p class="section-kicker">PUT IT TO WORK</p>
+                <h2>Practice &amp; takeaways</h2>
+                <h3>Try it yourself</h3>
+                <p>A screening system has a 2% base rate of the target condition, 80% sensitivity, and a 10%
+                    false-positive rate. Assume these rates apply to the population. What fraction of positive results
+                    are true positives?</p>
+                <details>
+                    <summary>Reveal answer and reasoning</summary>
+                    <p>Among 10,000 cases, expect 160 true positives (200 × 0.8) and 980 false positives (9,800 × 0.1).
+                        The fraction is 160 / 1,140 ≈ <strong>14.0%</strong>. These are expected counts under the stated
+                        model; actual counts vary.</p>
+                </details>
+                <h3>Review exercises</h3>
+                <details>
+                    <summary>1. Two fair coins: what is the probability of at least one head?</summary>
+                    <p>There are four equally likely outcomes: HH, HT, TH and TT. Three have at least one head, so the
+                        answer is 3/4. Alternatively, 1 − P(TT) = 1 − 1/4 = 3/4.</p>
+                </details>
+                <details>
+                    <summary>2. If P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2, find P(A ∪ B).</summary>
+                    <p>0.4 + 0.5 − 0.2 = 0.7. In this particular example, A and B are also independent because 0.2 = 0.4
+                        × 0.5.</p>
+                </details>
+                <details>
+                    <summary>3. Given P(A ∩ B) = 0.12 and P(B) = 0.3, find P(A | B).</summary>
+                    <p>P(A | B) = 0.12/0.3 = 0.4. The denominator P(B) is positive, so the elementary conditional
+                        probability is defined.</p>
+                </details>
+                <details>
+                    <summary>4. Can two positive-probability mutually exclusive events be independent?</summary>
+                    <p>No. Their intersection has probability zero, while the product of their positive marginal
+                        probabilities is greater than zero. This violates the independence condition.</p>
+                </details>
+                <details>
+                    <summary>5. A bag has 3 red and 2 blue balls. What is the chance of two red draws without
+                        replacement?</summary>
+                    <p>(3/5)(2/4) = 3/10. After the first red draw, two red balls remain among four balls.</p>
+                </details>
+                <details>
+                    <summary>6. Factory A makes 60% of items with a 2% defect rate; B makes 40% with a 5% defect rate.
+                        What is the overall defect rate?</summary>
+                    <p>(0.6)(0.02) + (0.4)(0.05) = 0.032, or 3.2%. The proportions form a partition of production.</p>
+                </details>
+                <details>
+                    <summary>7. A condition has prevalence 2%, sensitivity 80% and false-positive rate 10%. What is
+                        P(condition | positive)?</summary>
+                    <p>The numerator is 0.02 × 0.80 = 0.016. The denominator is 0.016 + 0.98 × 0.10 = 0.114. The
+                        posterior is 0.016/0.114 = 8/57 ≈ 14.04%. These are illustrative rates, not medical advice.</p>
+                </details>
+                <details>
+                    <summary>8. Why might P(fraud | alert) fall even if sensitivity stays fixed?</summary>
+                    <p>A lower fraud prevalence or a higher false-positive rate can reduce the fraction of alerts that
+                        are true fraud. Check whether the model rates and population match the setting.</p>
+                </details>
+                <h3>Common mistakes</h3>
+                <ul>
+                    <li>Confusing P(A | B) with P(B | A).</li>
+                    <li>Ignoring overlap when adding probabilities or treating disjoint events as independent.</li>
+                    <li>Forgetting the base rate or assuming that a probability by itself determines an action.</li>
+                    <li>Applying a model to a population where its assumptions or data no longer hold.</li>
+                </ul>
+                <h3>Remember</h3>
+                <p>Probability models uncertainty; conditional probability narrows the information available;
+                    independence says that information does not change a probability; and Bayes’ theorem updates a prior
+                    using evidence.</p>
+            </section>
+
+            <section class="concept" id="interviews">
+                <p class="section-kicker">PREPARE TO EXPLAIN</p>
+                <h2>Interview practice</h2>
+                <p>Experience bands suggest the scope of discussion, not a limit on who should attempt a question.
+                    Expand each answer to review the reasoning.</p>
+                <details id="interview-early">
+                    <summary><span>0–2 YEARS</span> &nbsp; What is the difference between mutually exclusive and
+                        independent events?</summary>
+                    <p>Mutually exclusive events cannot occur together, so their intersection has probability zero.
+                        Independent events satisfy P(A ∩ B) = P(A)P(B). If both have positive probability, mutually
+                        exclusive events cannot be independent. Follow-up: what changes if one event has probability
+                        zero?</p>
+                </details>
+                <details id="interview-mid">
+                    <summary><span>3–5 YEARS</span> &nbsp; Why can a model with high detection sensitivity produce many
+                        false alerts?</summary>
+                    <p>Precision also depends on prevalence and the false-positive rate. With rare positives, even a
+                        modest false-positive rate can generate many false alerts. Estimate expected true and false
+                        positives using deployment rates, then assess review capacity and error costs. Follow-up: how
+                        would you monitor a change in the base rate?</p>
+                </details>
+                <details id="interview-senior">
+                    <summary><span>6–8 YEARS</span> &nbsp; How would you deploy the alert example responsibly?</summary>
+                    <p>Validate prevalence and error rates on representative data, compare relevant subgroups, evaluate
+                        calibration and drift, and choose a review threshold using operational costs. Monitor missed
+                        cases as well as alerts, provide a feedback path, and avoid assuming historic labels are
+                        unbiased. Follow-up: what data and review process would detect an increase in false negatives?
+                    </p>
+                </details>
+                <details id="interview-lead">
+                    <summary><span>9–12 YEARS</span> &nbsp; How would you explain uncertainty in an alert system to
+                        leadership?</summary>
+                    <p>Describe expected outcomes in natural frequencies, distinguish sensitivity from the probability
+                        an alert is correct, and show how decisions change under different base rates and error costs.
+                        State data limitations, accountability, monitoring and an escalation plan. Follow-up: how would
+                        you decide whether the system should trigger automatic action or human review?</p>
+                </details>
+                <details id="interview-early-extra">
+                    <summary><span>0–2 YEARS</span> &nbsp; How would you explain P(A | B) to a nontechnical colleague?
+                    </summary>
+                    <p>Restrict attention to the cases where B is true and ask what fraction of their probability also
+                        belongs to A. With equally likely cases, that can be visualized as counting; in general,
+                        probabilities must be weighted. Follow-up: why must P(B) be positive for the elementary formula?
+                    </p>
+                </details>
+                <details id="interview-mid-extra">
+                    <summary><span>3–5 YEARS</span> &nbsp; How can you derive Bayes’ theorem?</summary>
+                    <p>Use P(A ∩ B) = P(A | B)P(B) = P(B | A)P(A), then divide by P(B), provided it is positive. Compute
+                        P(B) using all ways the evidence can occur. Follow-up: how would a change in base rate affect
+                        the result?</p>
+                </details>
+                <details id="interview-senior-extra">
+                    <summary><span>6–8 YEARS</span> &nbsp; Why can monitoring only alerted cases misrepresent the
+                        false-negative rate?</summary>
+                    <p>Missed positives occur among non-alerted cases. If those cases are never labeled, the observed
+                        data cannot directly measure all false negatives. Design a representative audit or other
+                        labeling process, consider selection bias and quantify uncertainty. Follow-up: how would you
+                        monitor delayed outcomes?</p>
+                </details>
+                <details id="interview-lead-extra">
+                    <summary><span>9–12 YEARS</span> &nbsp; Two groups have different base rates. What should a leader
+                        consider before adopting one alert policy?</summary>
+                    <p>Examine data quality, score calibration and error rates by group; model the consequences of false
+                        positives and negatives; consider legal and organizational constraints; and involve affected
+                        stakeholders. Different rates alone do not determine a fair policy or establish the causes of
+                        those differences. Follow-up: how will the decision and its limitations be documented?</p>
+                </details>
+            </section>
+
+            <section class="concept references" id="references">
+                <p class="section-kicker">KEEP EXPLORING</p>
+                <h2>References &amp; further reading</h2>
+                <p>Sources checked 28 December 2026. The chapter’s examples and explanations are original.</p>
+                <ol>
+                    <li id="ref-1">[1] D. P. Bertsekas and J. N. Tsitsiklis, <em>Introduction to Probability</em>, 2nd
+                        ed., selected summary material, Athena Scientific, via MIT OpenCourseWare, Spring 2018. <a
+                            href="https://live.ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf">Read
+                            the MIT course summary ↗</a>.</li>
+                    <li id="ref-2">[2] Penn State, “4 Conditional Probability,” <em>STAT 414: Introduction to
+                            Probability Theory</em>, course material, undated. <a
+                            href="https://online.stat.psu.edu/stat414/Lesson04">Read the Penn State lesson ↗</a>.</li>
+                    <li id="ref-3">[3] Penn State, “6 Bayes’ Theorem,” <em>STAT 414: Introduction to Probability
+                            Theory</em>. <a href="https://online.stat.psu.edu/stat414/Lesson06">Read the Penn State
+                            lesson ↗</a>.</li>
+                    <li id="ref-4">[4] Google for Developers, “Classification: Accuracy, recall, precision, and related
+                        metrics.” <a
+                            href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Read
+                            the classification guide ↗</a>.</li>
+                </ol>
+            </section>
+            <div class="chapter-end">
+                <div>
+                    <p class="eyebrow">YOU MADE IT</p>
+                    <h2>One idea at a time.</h2>
+                    <p>Continue to Chapter 3 for probability distributions or revisit the learning path.</p><a
+                        class="button primary" href="../pages/learn.html">Explore the learning path ↗</a>
+                </div><span aria-hidden="true">✳</span>
+            </div>
+        </article>
+    </main>
+    <footer class="wrap footer"><span>✳ &nbsp; Fieldnotes in AI</span><span>A learning journey, one idea at a
+            time.</span><span>FOUNDATION / DRAFT EDITION</span></footer>
+</body>
+
+</html>
