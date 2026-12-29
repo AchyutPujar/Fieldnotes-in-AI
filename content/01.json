@@ -1,0 +1,204 @@
+{
+  "number": 1,
+  "title": "Introduction to AI and the Learning Path",
+  "description": "Understand what AI systems do, how learning from data works, and how to evaluate whether a system is appropriate for a real decision.",
+  "readingMinutes": 45,
+  "objectives": "Distinguish AI, machine learning and deep learning; describe supervised and unsupervised learning; follow a model from data to deployment; calculate basic classification measures; and identify leakage, limitations and responsible AI concerns.",
+  "prerequisitesText": "No prior AI experience is required. You should be comfortable with simple arithmetic, fractions and percentages.",
+  "sections": [
+    {
+      "title": "What do we mean by artificial intelligence?",
+      "technical": "Artificial intelligence is a broad field concerned with computational systems that carry out tasks associated with capabilities such as perception, language, prediction, planning or decision support. Machine learning (ML) is a family of approaches in which a system learns patterns from data. Deep learning (DL) is a subset of ML that uses neural networks with multiple learned layers. These are useful conceptual relationships, not a guarantee that a system understands the world as a person does [1] [6].",
+      "plain": "Think of AI as a broad toolbox. A manually written set of rules is one possible tool. A system that learns patterns from examples is another, and a deep neural network is one way to learn such patterns. The toolbox analogy helps organize ideas, but it does not imply every AI system works in the same way or deserves the same level of trust.",
+      "deep": "The same task may be approached with several techniques. A rule-based system follows explicit conditions specified by people; an ML system fits parameters using observations; a neural model learns a sequence of transformations whose parameters are adjusted during training. The boundaries of the term AI are debated and vary across contexts. The important question for an engineer is not whether a product carries the AI label, but whether it performs a useful task reliably under stated conditions.",
+      "details": [
+        {
+          "title": "A hierarchy, with limits",
+          "text": "A common teaching diagram places deep learning inside machine learning and machine learning inside AI. It is a helpful starting point, but it does not express every relationship between symbolic reasoning, search, optimization and learning. A deployed application can combine several approaches: rules for authorization, a learned classifier for ranking, and a human reviewer for exceptions."
+        },
+        {
+          "title": "Capability versus deployment",
+          "text": "A model that predicts well is not a complete service. A working service also needs input collection, software interfaces, user authorization, monitoring, error handling and people accountable for outcomes. Throughout this book, model means the learned or specified mathematical mapping; system means the model together with the surrounding data, software and human processes."
+        }
+      ],
+      "example": "Consider a support inbox. A rule can route any message containing a known product code to the relevant team. A trained classifier can use message text to estimate a category. A neural language model can represent more complex language. Each approach should be tested on the same relevant messages, with attention to mistakes, privacy and operating cost."
+    },
+    {
+      "title": "From a decision to a learning problem",
+      "technical": "A learning problem defines an input x, an output or target y, a model f with parameters, and an objective for choosing those parameters. In supervised learning, examples contain inputs and target labels; in unsupervised learning, algorithms identify structure without supplied task labels. Reinforcement learning frames interaction in terms of states, actions and rewards, with the aim of learning behavior over time [1].",
+      "plain": "For supervised learning, imagine examples with answer keys: a message and its correct category. For unsupervised learning, imagine grouping messages without being told the groups first. For reinforcement learning, an agent acts and receives feedback over time. These analogies simplify matters: labels can be wrong, groups may have no useful meaning, and a reward can fail to represent the real objective.",
+      "deep": "Start with a decision, the person or system making it, the time at which information is available, and what action follows a prediction. Classification predicts a category; regression predicts a numerical value. Clustering groups observations according to a representation and similarity rule, rather than discovering a uniquely correct grouping. Generative models learn to produce outputs such as text or images; their usefulness and safety still need evaluation. Reinforcement learning differs from ordinary supervised prediction because actions can affect later states and feedback.",
+      "details": [
+        {
+          "title": "Features, labels and availability",
+          "text": "Features are the information provided to a model, such as a message's text and arrival time. A label is the outcome used as a target, such as a verified support category. Before choosing features, ask whether each one is known when the decision is made. An agent's final resolution note may correlate with the correct category but cannot be used to route a new message before that note exists."
+        },
+        {
+          "title": "Prediction is not the same as a decision",
+          "text": "A model may estimate a probability or score, while a business rule uses that score to trigger an action. A threshold changes the trade-off between missed cases and unnecessary reviews. A prediction of high risk does not itself establish the cause of that risk; using the prediction to intervene requires a separate analysis of consequences and authority."
+        }
+      ],
+      "example": "A housing model receives area, location and other information available at listing time and predicts sale price. A later inspection outcome is not a valid feature if the intended prediction must be made before the inspection. A high predicted price is an estimate, not a causal explanation of why the house will sell for that amount."
+    },
+    {
+      "title": "Training, validation and test data",
+      "technical": "Training chooses model parameters using a training dataset and an objective. A validation dataset supports model and hyperparameter selection, while a separate test dataset estimates final performance after those decisions. The estimate is meaningful only to the extent that the test data represents the intended use and is independent enough for that purpose [2].",
+      "plain": "The training set is the material used to practice, validation is the practice exam used to choose an approach, and the test set is a final exam set aside until the choices are made. Unlike a school exam, however, a test set is just a sample from a changing world and may not represent every future case.",
+      "deep": "Parameters are values learned from training data, such as model weights. Hyperparameters are choices controlling the model or training procedure, such as a learning rate or tree depth. If the test set repeatedly guides model changes, it effectively becomes part of development and its reported score can be optimistic. For time-dependent prediction, a later-period test set may better reflect the intended use; for repeated observations from the same person or device, group-aware splitting can prevent correlated examples appearing on both sides.",
+      "details": [
+        {
+          "title": "Overfitting and underfitting",
+          "text": "An overfit model performs well on data it has seen but generalizes poorly to relevant new examples. Underfitting occurs when the model or training process fails to capture useful patterns, leading to poor performance even on training data. A train–validation gap can signal overfitting, but diagnosis also requires checking data quality, distribution differences and the measurement process."
+        },
+        {
+          "title": "Data leakage",
+          "text": "Leakage occurs when model development uses information that would not be available at prediction time or otherwise contaminates the evaluation. Fitting preprocessing or feature selection using the entire dataset before splitting can leak information from the test set. Split first; learn data-dependent transformations using only the appropriate training portion, and apply those fitted transformations consistently to validation and test data [3]."
+        }
+      ],
+      "example": "Suppose a dataset contains 1,000 independently sampled messages. A team assigns 700 to training, 150 to validation and 150 to test. It fits the vocabulary on the 700 training messages, chooses a model on validation results, then evaluates the selected model once on the held-out test set. If the same customer has many related messages, a customer-level split may be more appropriate than a random split."
+    },
+    {
+      "title": "Evaluating a classifier",
+      "technical": "For binary classification, a confusion matrix counts true positives (TP), false positives (FP), true negatives (TN) and false negatives (FN). Accuracy = (TP + TN)/(TP + FP + TN + FN); precision = TP/(TP + FP); recall = TP/(TP + FN), assuming the relevant denominator is nonzero [4].",
+      "plain": "A classifier can make two different mistakes: raise an alarm when nothing is wrong, or miss a case that needed attention. Accuracy combines correct decisions; precision asks how often flagged cases were actually positive; recall asks how many actual positive cases were found.",
+      "deep": "Choose the positive class deliberately and agree on which mistake is more costly in the intended workflow. Accuracy can be misleading for rare outcomes: a system that always predicts the majority class may achieve a high accuracy while finding no positive cases. Precision and recall depend on the threshold and on the population. Report the counts behind the percentages and state what happens when a denominator is zero. For small datasets, sampling uncertainty can be large; compare models with appropriate uncertainty rather than treating tiny changes as certain improvements.",
+      "details": [
+        {
+          "title": "Thresholds and real costs",
+          "text": "Lowering a threshold generally flags more examples, but the exact effect depends on the scores and dataset. This can increase the review workload as well as the number of detected positives. Select a threshold using validation data, operational capacity and agreed error costs; then measure the selected policy on the held-out test set."
+        },
+        {
+          "title": "Performance across groups",
+          "text": "An overall metric is an average and can hide poor results for a smaller group. Evaluate relevant slices such as language or device type when appropriate and lawful, taking care with small sample sizes and sensitive data. Differences in measured performance require investigation; no single metric captures every fairness concern [5]."
+        }
+      ],
+      "example": "A system reviews 100 messages: TP = 30, FP = 10, TN = 50 and FN = 10. Accuracy is (30 + 50)/100 = 80%. Precision is 30/(30 + 10) = 75%. Recall is 30/(30 + 10) = 75%. The counts add to 100, and the positive class contains 40 actual cases."
+    },
+    {
+      "title": "From prototype to reliable system",
+      "technical": "A production ML lifecycle includes problem definition, data collection, training, evaluation, deployment, monitoring and maintenance. Performance observed on a held-out dataset may change when the deployed population, inputs or input–outcome relationship changes [2].",
+      "plain": "A model is not finished when it produces a good score. It must work in a real workflow, and someone needs to notice and respond when conditions change.",
+      "deep": "Specify the service's inputs, outputs, latency, ownership and fallback. Version the model, data and preprocessing; log enough information to investigate problems while protecting sensitive information. Monitor service health, input characteristics and outcome quality when labels become available. A change in input distribution is a reason to investigate, not automatic proof that performance has degraded. Feedback loops matter: if users act on predictions, subsequent data may reflect those actions rather than the original conditions.",
+      "details": [
+        {
+          "title": "Human review and uncertainty",
+          "text": "Human review can reduce harm when used appropriately, but reviewers need relevant evidence, adequate time and clear authority. A confidence score should not be assumed calibrated or interpreted as certainty without measurement. Define when a system should abstain, escalate or fall back to a simpler process."
+        },
+        {
+          "title": "Governance and accountability",
+          "text": "The NIST AI Risk Management Framework organizes activities around govern, map, measure and manage. In practice this means identifying the context and affected people, assigning responsibilities, measuring relevant risks, and deciding how to respond and monitor over time. It is a voluntary framework, not a substitute for determining applicable legal requirements [5]."
+        }
+      ],
+      "example": "A ticket-routing model is deployed with a manual correction option. The team tracks response time and misrouted cases, checks whether new product categories appear, and can return to the previous routing rules if the service fails."
+    },
+    {
+      "title": "A roadmap for the rest of this textbook",
+      "technical": "The learning path develops probability and statistics, machine learning and neural networks, domain specializations, and generative AI systems. These topics build on one another but can also be revisited as a reference when solving a particular problem.",
+      "plain": "You do not need to understand every advanced topic before you start. Build the foundations, practice with a small example, then follow the subjects that match your work.",
+      "deep": "Probability helps quantify uncertainty; statistics supports inference from samples; ML introduces learning and evaluation; deep learning develops neural architectures and training. Specializations apply these ideas to text, vision, speech, operations and security. Generative AI adds models that produce content and retrieval systems that can supply external context. Responsible design and evaluation apply throughout, not only in a dedicated chapter.",
+      "details": [
+        {
+          "title": "How to read a technical chapter",
+          "text": "First identify the task and assumptions. Read the formal explanation and define every unfamiliar term; use the plain-language explanation to build intuition; then work through the example without looking at the solution. Finally, compare the approach with alternatives and ask how it can fail in the actual setting."
+        }
+      ],
+      "example": "A learner building a document assistant can study Chapter 2 for probability, Chapter 9 for an introduction to language models, Chapters 41–42 for retrieval-augmented generation, and Chapter 33 for AI security. Revisiting earlier chapters is normal when a new concept exposes a gap."
+    }
+  ],
+  "caseStudy": {
+    "title": "Case study: routing customer support messages",
+    "paragraphs": [
+      "Problem and scope: A company wants to direct incoming product-support messages to one of three teams. The current process is manual. The goal is to reduce routing delay without increasing the number of customers who reach the wrong team. The model recommends a team; a human can correct the recommendation.",
+      "Data and assumptions: The team collects historical messages and their verified final categories, subject to privacy and retention rules. It removes information that would not be available at routing time, including final resolution notes. Labels can contain past mistakes, so a sample is independently reviewed. The evaluation data should reflect the languages, product types and traffic expected after deployment.",
+      "Baseline and split: The team first measures existing manual routing and a simple keyword rule. It reserves a recent period for final testing and uses earlier training and validation data to choose the model. If several messages belong to the same conversation, they should remain together where needed to avoid overly optimistic evaluation. The appropriate split depends on whether the service will handle new conversations, existing customers or both.",
+      "Evaluation and decision: Measure per-category precision and recall, confusion patterns, routing delay, manual review load and performance for relevant language groups. Agree in advance on acceptable errors and capacity. If the model offers no meaningful improvement or cannot meet privacy and operational constraints, keep the baseline.",
+      "Deployment and monitoring: Release gradually with a fallback to manual routing. Record model and data versions, monitor latency and corrected routes, and periodically review examples when outcomes become available. Corrections may be incomplete or biased, so they are not automatically ground truth. Assign an owner to investigate changes and decide whether to update or withdraw the model."
+    ]
+  },
+  "practice": {
+    "question": "A team has 100 test messages. The positive category has 20 messages. The classifier identifies 15 of them and incorrectly flags 5 negative messages as positive. Calculate precision and recall.",
+    "answer": "TP = 15, FN = 5 and FP = 5. Precision = 15/(15 + 5) = 75%; recall = 15/(15 + 5) = 75%. There are 80 actual negatives and 75 true negatives, so accuracy is (15 + 75)/100 = 90%. Report the counts as well as the percentages."
+  },
+  "exercises": [
+    {
+      "question": "Classify the task: predict next month's electricity consumption in kilowatt-hours.",
+      "answer": "This is a regression problem if the target is a numerical consumption value. The split and features must reflect what is known at prediction time."
+    },
+    {
+      "question": "A model achieves 99% accuracy when only 1% of examples are positive. What simple baseline could achieve this, and what is its recall?",
+      "answer": "Always predicting negative gives 99% accuracy and zero recall for the positive class, assuming the dataset has at least one positive example."
+    },
+    {
+      "question": "Why can fitting a text vocabulary on all data before splitting cause a problem?",
+      "answer": "It allows information from the evaluation set to influence a learned preprocessing step. Fit the vocabulary on training data and apply it unchanged to validation and test data."
+    },
+    {
+      "question": "A support-routing model is accurate overall but performs badly on a small language group. What should the team do?",
+      "answer": "Check sample size and labels, measure group-specific errors with uncertainty, investigate data and workflow differences, consult affected stakeholders and evaluate potential improvements before rollout."
+    },
+    {
+      "question": "Why is a recent-period test set sometimes preferable to a random split?",
+      "answer": "If predictions will be made on future data, a later-period holdout can better reflect temporal ordering and reduce certain forms of look-ahead leakage. It is not automatically representative of every future shift."
+    },
+    {
+      "question": "Give one reason a high model score may not lead to a useful service.",
+      "answer": "The model may arrive too late, create too much review work, lack access to valid inputs, violate privacy expectations or have no reliable fallback."
+    }
+  ],
+  "mistakes": [
+    "Treating AI, machine learning and deep learning as interchangeable.",
+    "Measuring training performance and calling it real-world performance.",
+    "Using a feature that is only available after the prediction should be made.",
+    "Selecting a system on accuracy alone when class imbalance or error costs matter.",
+    "Assuming a model score establishes a causal explanation or proves a safe deployment."
+  ],
+  "takeaway": "An AI system is a socio-technical solution to a defined problem. Choose a baseline, evaluate on appropriate held-out data, understand the consequences of errors and maintain the system after deployment.",
+  "interviews": [
+    {
+      "band": "0–2 YEARS",
+      "question": "How are AI, machine learning and deep learning related? Give an example that does not use machine learning.",
+      "answer": "Machine learning is commonly treated as a subset of AI, and deep learning as a subset of ML using multi-layer neural networks. A rule-based support router can follow human-written conditions without learning from data. These categories are useful teaching aids rather than a complete taxonomy of every AI technique."
+    },
+    {
+      "band": "3–5 YEARS",
+      "question": "How would you compare a neural model with a keyword baseline for ticket routing?",
+      "answer": "Define the routing decision and error costs, hold out representative test conversations, choose models on training and validation data, and compare per-class quality, latency, privacy, review workload and maintenance. Choose the neural model only if its measured benefit justifies its additional cost and risks."
+    },
+    {
+      "band": "6–8 YEARS",
+      "question": "A model looks strong offline but fails after deployment. How would you investigate?",
+      "answer": "First contain harm and confirm the serving pipeline works. Compare production inputs and preprocessing with training, check data and label leakage, inspect latency and missing features, measure errors by relevant slice, and investigate distribution change and delayed labels. Record hypotheses and validate fixes on independent data before a controlled re-release."
+    },
+    {
+      "band": "9–12 YEARS",
+      "question": "How would you decide whether an organization should deploy an AI system at all?",
+      "answer": "Frame the affected decision, benefits and potential harms; compare a human or rules-based baseline; assess data rights, security, fairness and reliability; define evidence, ownership and escalation; and run a bounded evaluation. Proceed only if the expected value and controls are appropriate, and retain the option to stop or revert when evidence is insufficient."
+    }
+  ],
+  "references": [
+    {
+      "label": "Google for Developers, Machine Learning Crash Course.",
+      "url": "https://developers.google.com/machine-learning/crash-course"
+    },
+    {
+      "label": "Google for Developers, Datasets: Dividing the original dataset.",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets"
+    },
+    {
+      "label": "scikit-learn, Common pitfalls and recommended practices.",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    {
+      "label": "Google for Developers, Classification: Accuracy, recall, precision, and related metrics.",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    },
+    {
+      "label": "National Institute of Standards and Technology, Artificial Intelligence Risk Management Framework (AI RMF 1.0), 2023.",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf"
+    },
+    {
+      "label": "Massachusetts Institute of Technology, Artificial Intelligence, MIT OpenCourseWare, Spring 2005.",
+      "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-spring-2005/"
+    }
+  ]
+}
